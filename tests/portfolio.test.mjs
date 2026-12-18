@@ -6,6 +6,19 @@ import { runInNewContext } from 'node:vm';
 const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
 const data = home.match(/\{\s*label: 'Aplikasi dokumen - PDF ke EPUB',[\s\S]*?\n  \}/)?.[0];
 
+test('Ayah Bercerita uses the supplied homepage and has an accessible preview', () => {
+  const projects = home.split('const systems: PortfolioItem[] = ')[1].split('\n];')[0];
+  const entries = runInNewContext(projects + ']');
+  const matches = entries.filter(entry => entry.title === 'Ayah Bercerita');
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].link, 'https://www.ayahbercerita.my.id/');
+  assert.equal(matches[0].external, true);
+  for (const project of entries) {
+    assert.ok(project.imageAlt && project.imageAltEn, project.title);
+    assert.ok(existsSync(new URL(`../public${project.imageUrl}`, import.meta.url)), project.title);
+  }
+});
+
 test('ArabicReflow is listed with a screenshot, without a premature visit link', () => {
   assert.ok(data, 'ArabicReflow portfolio entry must exist');
   const entry = runInNewContext(`(${data})`);

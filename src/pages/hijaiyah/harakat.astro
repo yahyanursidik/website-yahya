@@ -1,0 +1,31 @@
+---
+import HijaiyahLayout from '../../layouts/HijaiyahLayout.astro';
+import HarakatPlay from '../../components/hijaiyah/react/HarakatPlay';
+import PlayIcon from '../../components/hijaiyah/PlayIcon';
+import { harakatDeck } from '../../lib/harakat';
+import { getLessons } from '../../lib/lessons';
+import '../../play-harakat.css';
+
+export const prerender = true;
+const { letters } = await getLessons();
+const deck = harakatDeck(letters);
+---
+<HijaiyahLayout title="Belajar harakat">
+  <div class="play-stage">
+    <div class="stage-heading">
+      <a href="/hijaiyah/letters" class="back-button" aria-label="Kembali ke kartu huruf"><PlayIcon name="left" /></a>
+      <h1>Belajar harakat</h1>
+      <span class="island-art" data-art="8" aria-hidden="true"></span>
+    </div>
+    {deck.length ? <HarakatPlay client:load letters={deck} /> : <p>Kartu harakat belum tersedia.</p>}
+    <noscript>Aktifkan JavaScript untuk mendengar setiap kartu. <a href="/hijaiyah/parent-guide#harakat">Buka latihan audio.</a></noscript>
+    <details class="parent-note vowel-note">
+      <summary>Untuk orang tua · Cara mendampingi</summary>
+      <p>Mulai dari <bdi lang="ar">بَ</bdi>. Ucapkan “ba” pendek, lalu tunggu anak meniru. Coba “bi” dan “bu” saat ia siap. Ketuk nama huruf untuk memilih huruf lain.</p>
+      <p>Huruf Latin membantu mengingat bunyi. Ikuti rekamannya dan minta guru Al-Qur’an menyimak makhraj anak.</p>
+      <p>Kartu Alif dan Hamzah membuka latihan yang sama. Pada <bdi lang="ar">أَ إِ أُ</bdi>, hamzah berbunyi pendek. Alif mad berfungsi memanjangkan bunyi.</p>
+      <a href="/hijaiyah/parent-guide#harakat" class="play-inline">Latihan audio untuk pendamping <PlayIcon name="right" size={18} /></a>
+    </details>
+    <p class="vowel-credit">Pendamping menyetujui <a href="/hijaiyah/parent-guide#lisensi-harakat">lisensi audio AFL 3.0</a> saat memutar rekaman olahan dari Reinjin.</p>
+  </div>
+</HijaiyahLayout>

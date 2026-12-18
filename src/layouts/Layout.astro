@@ -1,230 +1,209 @@
 ---
 import '../index.css';
 import { isLanguage, languages, metadata } from '../i18n';
+import Icon from '../components/Icon.astro';
+import DisplaySettings from '../components/DisplaySettings.astro';
+import DisplayButton from '../components/DisplayButton.astro';
+import Instagram from '@phosphor-icons/core/assets/regular/instagram-logo.svg';
+import Linkedin from '@phosphor-icons/core/assets/regular/linkedin-logo.svg';
 
-interface Props {
-  title: string;
-  description?: string;
-}
-
-const {
-  title,
-  description = 'Ruang untuk mengenal karya, aplikasi pendidikan, tulisan, dan kegiatan Yahya Nursidik.'
-} = Astro.props;
+const requested = Astro.url.searchParams.get('lang');
+const language = isLanguage(requested) ? requested : 'id';
+const {title, description} = metadata[language];
+const languageNames = { id: 'Bahasa Indonesia', en: 'English', ar: 'العربية' };
 const year = new Date().getFullYear();
-const requestedLanguage = Astro.url.searchParams.get('lang');
-const language = isLanguage(requestedLanguage) ? requestedLanguage : 'id';
-const pageTitle = language === 'id' ? title : metadata[language].title;
-const pageDescription = language === 'id' ? description : metadata[language].description;
 ---
-
 <!doctype html>
 <html lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content={pageDescription} />
-    <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#8B3828" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=akar" />
+    <title>{title}</title>
     {languages.map((locale) => <link rel="alternate" hreflang={locale} href={new URL(`/?lang=${locale}`, Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script is:inline>
-      // Set direction before paint; URL selection takes precedence over saved preferences.
-      const requested = new URL(location.href).searchParams.get('lang');
-      let saved;
-      try { saved = localStorage.getItem('site-language'); } catch {}
-      const language = ['id', 'en', 'ar'].includes(requested) ? requested
-        : ['id', 'en', 'ar'].includes(saved) ? saved : 'id';
-      document.documentElement.lang = language;
-      document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+      if (!['id','ar','en'].includes(new URL(location.href).searchParams.get('lang'))) {
+        try {
+          const saved = localStorage.getItem('site-language');
+          if (saved === 'ar' || saved === 'en') {
+            document.documentElement.lang = saved;
+            document.documentElement.dir = saved === 'ar' ? 'rtl' : 'ltr';
+          }
+        } catch {}
+      }
     </script>
   </head>
-  <body class="min-h-screen antialiased">
+  <body>
     <a class="skip-link" href="#konten" data-i18n-id="Lewati ke konten utama" data-i18n-en="Skip to main content">Lewati ke konten utama</a>
-
-    <header class="site-header" data-header>
-      <div class="masthead-main shell flex items-center justify-between gap-6">
-        <a href="/" class="group flex items-center gap-3" aria-label="Yahya Nursidik, beranda" data-label-id="Yahya Nursidik, beranda" data-label-en="Yahya Nursidik, home" data-label-ar="يحيى نورصديق، الصفحة الرئيسية">
-          <span class="grid h-10 w-10 place-items-center rounded-[var(--radius-md)] bg-[var(--color-forest)] font-headline text-lg text-[var(--color-inverse)]">YN</span>
-          <span class="leading-tight">
-            <strong class="block text-sm font-semibold" data-i18n-id="Yahya Nursidik" data-i18n-en="Yahya Nursidik" data-i18n-ar="يحيى نورصديق">Yahya Nursidik</strong>
-            <span class="block text-[11px] text-[var(--color-muted)]" data-i18n-id="Catatan karya & pembelajaran" data-i18n-en="Works & learning notes">Catatan karya & pembelajaran</span>
-          </span>
+    <DisplaySettings />
+    <header class="site-header">
+      <div class="shell masthead">
+        <a href="#konten" class="brand" aria-label="Yahya Nursidik, beranda" data-label-id="Yahya Nursidik, beranda" data-label-en="Yahya Nursidik, home" data-label-ar="يحيى نورصديق، الصفحة الرئيسية">
+          <img src="/images/yahya-nursidik.svg" width="84" height="42" alt="" />
+          <span data-i18n-id="Yahya Nursidik" data-i18n-en="Yahya Nursidik" data-i18n-ar="يحيى نورصديق">Yahya Nursidik</span>
         </a>
-
-        <div class="flex items-center gap-2">
-          <div class="language-switch" role="group" aria-label="Pilihan bahasa" data-label-id="Pilihan bahasa" data-label-en="Choose language" data-label-ar="اختر اللغة" dir="ltr">
-            <button type="button" data-lang-button="id" aria-pressed="true" lang="id" aria-label="Bahasa Indonesia">ID</button>
-            <button type="button" data-lang-button="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
-            <button type="button" data-lang-button="ar" aria-pressed="false" lang="ar" aria-label="العربية">العربية</button>
+        <nav class="desktop-nav" aria-label="Navigasi utama" data-label-id="Navigasi utama" data-label-en="Main navigation" data-label-ar="التنقّل الرئيسي">
+          <a href="/#karya" data-section="karya" data-i18n-id="Katalog" data-i18n-en="Catalog">Katalog</a>
+          <a href="/#tulisan" data-section="tulisan" data-i18n-id="Tulisan" data-i18n-en="Writing">Tulisan</a>
+          <a href="/#kegiatan" data-section="kegiatan" data-i18n-id="Kelas & kegiatan" data-i18n-en="Classes & programs">Kelas & kegiatan</a>
+          <a href="/#tentang" data-section="tentang" data-i18n-id="Tentang" data-i18n-en="About">Tentang</a>
+        </nav>
+        <div class="nav-actions">
+          <DisplayButton />
+          <div class="language">
+            <button type="button" class="language-trigger" aria-expanded="false" aria-controls="languages" aria-label="ID, pilih bahasa" data-label-id="ID, pilih bahasa" data-label-en="EN, choose language" data-label-ar="ع، اختر اللغة">
+              <Icon name="language" size={21} />
+              <bdi data-current-language>{language === 'ar' ? 'ع' : language.toUpperCase()}</bdi>
+              <Icon name="caret" size={14} />
+            </button>
+            <div id="languages" hidden>
+              {languages.map((lang) => (
+                <button type="button" data-lang-button={lang} lang={lang} aria-pressed={lang === language}>{languageNames[lang]}</button>
+              ))}
+            </div>
           </div>
-          <button class="menu-button lg:hidden" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-button>
-            <span class="sr-only" data-i18n-id="Buka menu" data-i18n-en="Open menu">Buka menu</span>
-            <span></span><span></span><span></span>
+          <a class="button contact-link" href="#kontak"><Icon name="letter" size={19} /><span data-i18n-id="Hubungi saya" data-i18n-en="Contact me">Hubungi saya</span></a>
+          <button type="button" class="menu-button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu" data-label-id="Menu" data-label-en="Menu" data-label-ar="القائمة">
+            <Icon name="menu" size={26} />
+            <Icon name="close" size={26} />
           </button>
         </div>
       </div>
-
-      <div class="masthead-nav hidden lg:block">
-        <nav class="masthead-nav-inner shell text-sm" aria-label="Navigasi utama" data-label-id="Navigasi utama" data-label-en="Main navigation" data-label-ar="التنقّل الرئيسي">
-          <div class="flex items-center gap-8">
-            <a class="nav-link" href="/#karya" data-section-link="karya" data-i18n-id="E-book" data-i18n-en="E-books">E-book</a>
-            <a class="nav-link" href="/#sistem" data-section-link="sistem" data-i18n-id="Portofolio digital" data-i18n-en="Digital portfolio">Portofolio digital</a>
-            <a class="nav-link" href="/#tulisan" data-section-link="tulisan" data-i18n-id="Tulisan" data-i18n-en="Writing">Tulisan</a>
-            <a class="nav-link" href="/#kegiatan" data-section-link="kegiatan" data-i18n-id="Kelas & kegiatan" data-i18n-en="Classes & programs">Kelas & kegiatan</a>
-            <a class="nav-link" href="/#tentang" data-section-link="tentang" data-i18n-id="Tentang" data-i18n-en="About">Tentang</a>
-          </div>
-          <a class="text-link" href="/#kontak" data-i18n-id="Mulai percakapan" data-i18n-en="Start a conversation">Mulai percakapan</a>
-        </nav>
-      </div>
-
-      <nav id="mobile-menu" class="mobile-menu lg:hidden" aria-label="Navigasi seluler" data-label-id="Navigasi seluler" data-label-en="Mobile navigation" data-label-ar="قائمة التنقّل للجوال" data-mobile-menu hidden>
-        <div class="shell grid gap-1 py-3">
-          <a href="/#karya" data-i18n-id="E-book" data-i18n-en="E-books">E-book</a>
-          <a href="/#sistem" data-i18n-id="Sistem & aplikasi" data-i18n-en="Systems & apps">Sistem & aplikasi</a>
-          <a href="/#tulisan" data-i18n-id="Tulisan" data-i18n-en="Writing">Tulisan</a>
-          <a href="/#kegiatan" data-i18n-id="Kelas & kegiatan" data-i18n-en="Classes & programs">Kelas & kegiatan</a>
-          <a href="/#tentang" data-i18n-id="Tentang" data-i18n-en="About">Tentang</a>
-          <a href="/#kontak" data-i18n-id="Hubungi" data-i18n-en="Contact">Hubungi</a>
+      <nav id="mobile-menu" hidden aria-label="Navigasi seluler" data-label-id="Navigasi seluler" data-label-en="Mobile navigation" data-label-ar="قائمة التنقّل للجوال">
+        <div class="shell">
+          <a href="/#karya" data-section="karya" data-i18n-id="Katalog" data-i18n-en="Catalog">Katalog</a>
+          <a href="/#tulisan" data-section="tulisan" data-i18n-id="Tulisan" data-i18n-en="Writing">Tulisan</a>
+          <a href="/#kegiatan" data-section="kegiatan" data-i18n-id="Kelas & kegiatan" data-i18n-en="Classes & programs">Kelas & kegiatan</a>
+          <a href="/#tentang" data-section="tentang" data-i18n-id="Tentang" data-i18n-en="About">Tentang</a>
+          <a href="#kontak" data-section="kontak" data-i18n-id="Hubungi saya" data-i18n-en="Contact me">Hubungi saya</a>
+          <button type="button" class="display-shortcut" aria-haspopup="dialog"
+            data-i18n-id="Aksesibilitas" data-i18n-en="Accessibility">Aksesibilitas</button>
         </div>
       </nav>
-      <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
     </header>
-
-    <main id="konten"><slot /></main>
-
-    <footer class="border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-12">
-      <div class="shell flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
-        <div class="max-w-md">
-          <p class="font-headline text-3xl" data-i18n-id="Salam hangat, Yahya." data-i18n-en="Warmly, Yahya.">Salam hangat, Yahya.</p>
-          <p class="mt-2 text-sm leading-relaxed text-[var(--color-muted)]" data-i18n-id="Terima kasih sudah singgah, membaca, dan melihat karya yang masih terus bertumbuh." data-i18n-en="Thank you for visiting, reading, and exploring work that continues to grow.">Terima kasih sudah singgah, membaca, dan melihat karya yang masih terus bertumbuh.</p>
-        </div>
-        <div class="text-sm text-[var(--color-muted)] sm:text-right">
-          <div class="mb-3 flex gap-5 sm:justify-end">
-            <a class="footer-link" href="https://www.instagram.com/yahyanursidik/" target="_blank" rel="noreferrer">Instagram</a>
-            <a class="footer-link" href="https://www.linkedin.com/in/yahya-nursidik-499aa653/" target="_blank" rel="noreferrer">LinkedIn</a>
+    <main id="konten" tabindex="-1"><slot /></main>
+    <footer id="kontak">
+      <div class="shell">
+        <div class="contact">
+          <div>
+            <h2 data-i18n-id="Hubungi saya" data-i18n-en="Contact me">Hubungi saya</h2>
+            <a class="contact-email" href="mailto:ahlan@yahyanursidik.my.id" dir="ltr">
+              <Icon name="letter" size={23} />
+              <span>ahlan@yahyanursidik.my.id</span>
+            </a>
           </div>
+          <div class="social">
+            <a href="https://www.instagram.com/yahyanursidik/" target="_blank" rel="noopener noreferrer"><Instagram width="24" height="24" aria-hidden="true" />Instagram</a>
+            <a href="https://www.linkedin.com/in/yahya-nursidik-499aa653/" target="_blank" rel="noopener noreferrer"><Linkedin width="24" height="24" aria-hidden="true" />LinkedIn</a>
+          </div>
+        </div>
+        <div class="colophon">
           <p>© {year} <span data-i18n-id="Yahya Nursidik" data-i18n-en="Yahya Nursidik" data-i18n-ar="يحيى نورصديق">Yahya Nursidik</span></p>
+          <a href="#konten"><span data-i18n-id="Kembali ke atas" data-i18n-en="Back to top">Kembali ke atas</span><Icon name="up" size={18} /></a>
         </div>
       </div>
     </footer>
-
-    <button class="back-to-top" type="button" data-back-to-top aria-label="Kembali ke atas" title="Kembali ke atas" data-label-id="Kembali ke atas" data-label-en="Back to top" data-label-ar="العودة إلى الأعلى">↑</button>
-
     <script>
-      import { hasArabicTranslation, isLanguage, metadata, translate } from '../i18n';
-      const button = document.querySelector('[data-menu-button]');
-      const menu = document.querySelector('[data-mobile-menu]');
+      import { hasArabicTranslation, isLanguage, metadata, translate, type Language } from '../i18n';
 
-      const closeMenu = () => {
-        if (!(button instanceof HTMLButtonElement) || !(menu instanceof HTMLElement)) return;
-        button.setAttribute('aria-expanded', 'false');
-        button.classList.remove('is-open');
-        menu.hidden = true;
-      };
-
-      button?.addEventListener('click', () => {
-        if (!(button instanceof HTMLButtonElement) || !(menu instanceof HTMLElement)) return;
-        const isOpen = button.getAttribute('aria-expanded') === 'true';
-        button.setAttribute('aria-expanded', String(!isOpen));
-        button.classList.toggle('is-open', !isOpen);
-        menu.hidden = isOpen;
-      });
-
-      menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
-      window.addEventListener('resize', () => { if (window.innerWidth >= 1024) closeMenu(); });
-
-      const languageButtons = document.querySelectorAll('[data-lang-button]');
-      const translatableNodes = document.querySelectorAll('[data-i18n-id][data-i18n-en]');
-      const setLanguage = (language: string | undefined) => {
-        const nextLanguage = isLanguage(language) ? language : 'id';
-        document.documentElement.lang = nextLanguage;
-        document.documentElement.dir = nextLanguage === 'ar' ? 'rtl' : 'ltr';
-        document.title = metadata[nextLanguage].title;
-        document.querySelector('meta[name="description"]')?.setAttribute('content', metadata[nextLanguage].description);
-        translatableNodes.forEach((node) => {
-          if (!(node instanceof HTMLElement)) return;
-          node.textContent = translate(node.dataset.i18nId || '', node.dataset.i18nEn || '', nextLanguage, node.dataset.i18nAr);
-          // Untranslated CMS additions retain their original language and reading direction.
-          const fallback = nextLanguage === 'ar' && !hasArabicTranslation(node.dataset.i18nEn || '', node.dataset.i18nAr);
-          node.lang = fallback ? 'id' : nextLanguage;
-          node.dir = fallback ? 'ltr' : (nextLanguage === 'ar' ? 'rtl' : 'ltr');
+      const disclosures = document.querySelectorAll<HTMLButtonElement>('.site-header button[aria-controls]');
+      function closeMenus(restoreFocus = false) {
+        for (const button of disclosures) {
+          if (button.getAttribute('aria-expanded') !== 'true') continue;
+          button.setAttribute('aria-expanded', 'false');
+          document.getElementById(button.getAttribute('aria-controls')!)!.hidden = true;
+          if (restoreFocus) button.focus();
+        }
+      }
+      for (const button of disclosures) {
+        const menu = document.getElementById(button.getAttribute('aria-controls')!)!;
+        button.addEventListener('click', () => {
+          const opening = menu.hidden;
+          closeMenus();
+          menu.hidden = !opening;
+          button.setAttribute('aria-expanded', String(opening));
         });
-        document.querySelectorAll<HTMLElement>('[data-label-id]').forEach((node) => {
-          const label = node.getAttribute(`data-label-${nextLanguage}`) || node.dataset.labelId || '';
+      }
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeMenus(true);
+      });
+      document.addEventListener('click', (event) => {
+        if (event.target instanceof Element && !event.target.closest('.site-header button')) closeMenus();
+      });
+      document.addEventListener('focusin', (event) => {
+        if (event.target instanceof Element && !event.target.closest('.site-header')) closeMenus();
+      });
+      matchMedia('(min-width: 64rem)').addEventListener('change', () => closeMenus());
+
+      const languageButtons = document.querySelectorAll<HTMLButtonElement>('[data-lang-button]');
+      function setLanguage(lang: Language) {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.title = metadata[lang].title;
+        document.querySelector('meta[name="description"]')?.setAttribute('content', metadata[lang].description);
+        document.querySelectorAll<HTMLElement>('[data-i18n-id]').forEach(node => {
+          const {i18nId = '', i18nEn = '', i18nAr} = node.dataset;
+          node.textContent = translate(i18nId, i18nEn, lang, i18nAr);
+          const fallback = lang === 'ar' && !hasArabicTranslation(i18nEn, i18nAr);
+          node.lang = fallback ? 'id' : lang;
+          node.dir = fallback ? 'ltr' : document.documentElement.dir;
+        });
+        document.querySelectorAll<HTMLElement>('[data-label-id]').forEach(node => {
+          const label = node.getAttribute(`data-label-${lang}`) || node.dataset.labelId || '';
           node.setAttribute('aria-label', label);
           if (node.hasAttribute('title')) node.title = label;
         });
-        document.querySelectorAll<HTMLImageElement>('[data-cover-title-id]').forEach((image) => {
-          const bookTitle = translate(image.dataset.coverTitleId || '', image.dataset.coverTitleEn || '', nextLanguage, image.dataset.coverTitleAr);
-          image.alt = nextLanguage === 'ar' ? `غلاف كتاب ${bookTitle}` : nextLanguage === 'en' ? `Book cover: ${bookTitle}` : `Sampul buku ${bookTitle}`;
+        document.querySelectorAll<HTMLImageElement>('[data-cover-title-id]').forEach(image => {
+          const title = translate(image.dataset.coverTitleId || '', image.dataset.coverTitleEn || '', lang, image.dataset.coverTitleAr);
+          image.alt = lang === 'ar' ? `غلاف كتاب ${title}` : lang === 'en' ? `Cover of ${title}` : `Sampul buku ${title}`;
         });
-        languageButtons.forEach((node) => {
-          if (!(node instanceof HTMLButtonElement)) return;
-          const isActive = node.dataset.langButton === nextLanguage;
-          node.setAttribute('aria-pressed', String(isActive));
-          node.classList.toggle('is-active', isActive);
+        document.querySelectorAll<HTMLImageElement>('[data-alt-id]').forEach(image => {
+          image.alt = translate(image.dataset.altId || '', image.dataset.altEn || '', lang);
         });
-        try { window.localStorage.setItem('site-language', nextLanguage); } catch {}
-        window.dispatchEvent(new CustomEvent('site-language-change', { detail: { language: nextLanguage } }));
-      };
+        for (const button of languageButtons) {
+          button.setAttribute('aria-pressed', String(button.dataset.langButton === lang));
+        }
+        document.querySelector('[data-current-language]')!.textContent = lang === 'ar' ? 'ع' : lang.toUpperCase();
+        try { localStorage.setItem('site-language', lang); } catch {}
+        for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-section]')) {
+          link.search = location.search;
+        }
+        window.dispatchEvent(new CustomEvent('site-language-change', { detail: { language: lang } }));
+      }
 
-      languageButtons.forEach((node) => {
-        node.addEventListener('click', () => {
-          if (!(node instanceof HTMLButtonElement)) return;
-          setLanguage(node.dataset.langButton);
-          const url = new URL(window.location.href);
-          url.searchParams.set('lang', document.documentElement.lang);
-          window.history.replaceState(null, '', url);
+      for (const button of languageButtons) {
+        button.addEventListener('click', () => {
+          const lang = button.dataset.langButton;
+          if (!isLanguage(lang)) return;
+          const url = new URL(location.href);
+          url.searchParams.set('lang', lang);
+          history.replaceState(null, '', url);
+          closeMenus(true);
+          setLanguage(lang);
         });
-      });
+      }
+      const initial = document.documentElement.lang;
+      setLanguage(isLanguage(initial) ? initial : 'id');
 
-      const savedLanguage = document.documentElement.lang;
-      setLanguage(savedLanguage);
-
-      const progress = document.querySelector('[data-reading-progress]');
-      const backToTop = document.querySelector('[data-back-to-top]');
-      let scrollFrame: number | undefined;
-      const updateScrollUi = () => {
-        scrollFrame = undefined;
-        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-        const ratio = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0;
-        if (progress instanceof HTMLElement) progress.style.transform = `scaleX(${ratio})`;
-        if (backToTop instanceof HTMLElement) backToTop.classList.toggle('is-visible', window.scrollY > 640);
-      };
-      window.addEventListener('scroll', () => {
-        if (scrollFrame) return;
-        scrollFrame = window.requestAnimationFrame(updateScrollUi);
-      }, { passive: true });
-      updateScrollUi();
-
-      backToTop?.addEventListener('click', () => {
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-      });
-
-      const observedSections = ['karya', 'sistem', 'tulisan', 'kegiatan', 'tentang']
-        .map((id) => document.getElementById(id))
-        .filter((section) => section instanceof HTMLElement);
-      const sectionLinks = document.querySelectorAll('[data-section-link]');
-      const sectionObserver = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible?.target.id) return;
-        sectionLinks.forEach((link) => {
-          if (!(link instanceof HTMLElement)) return;
-          const active = link.dataset.sectionLink === visible.target.id;
-          link.classList.toggle('is-active', active);
-          if (active) link.setAttribute('aria-current', 'location');
+      const links = document.querySelectorAll<HTMLAnchorElement>('[data-section]');
+      const sections = document.querySelectorAll<HTMLElement>('main > section[id], footer[id]');
+      function showSection() {
+        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const current = atEnd
+          ? document.getElementById(location.hash === '#kontak' ? 'kontak' : 'tentang')
+          : Array.from(sections).findLast(section => section.getBoundingClientRect().top <= window.innerHeight * .35);
+        for (const link of links) {
+          if (link.dataset.section === current?.id) link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');
-        });
-      }, { rootMargin: '-30% 0px -55% 0px', threshold: [0, .2, .5] });
-      observedSections.forEach((section) => sectionObserver.observe(section));
+        }
+      }
+      new ResizeObserver(showSection).observe(document.body);
+      window.addEventListener('hashchange', showSection);
+      window.addEventListener('scroll', showSection, { passive: true });
+      showSection();
     </script>
   </body>
 </html>

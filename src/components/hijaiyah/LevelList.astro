@@ -1,0 +1,50 @@
+---
+import LevelCard from './LevelCard.astro';
+import type { Island } from '../../lib/hijaiyah';
+interface Props { islands: Island[]; detailed?: boolean }
+const { islands, detailed = false } = Astro.props;
+---
+<div class={detailed ? 'island-list' : 'island-map'} data-islands>
+  {!detailed && (
+    <svg aria-hidden="true" class="sea-route" viewBox="0 0 1050 125" preserveAspectRatio="none">
+      <path d="M75 92C140 92 160 38 225 38S310 92 375 92S460 38 525 38S610 92 675 92S760 38 825 38S910 92 975 92"
+        fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 9" stroke-linecap="round" />
+    </svg>
+  )}
+  {islands.map(island => <LevelCard island={island} detailed={detailed} />)}
+  {!islands.length && <p>Belum ada pulau. <a href="/hijaiyah/letters">Buka kartu huruf</a></p>}
+</div>
+<script>
+  import { readProgress, resumeIndex, suggestedLevel } from '../../lib/progress';
+  function showProgress() {
+    const progress = readProgress();
+    const ports = [...document.querySelectorAll<HTMLAnchorElement>('[data-islands] [data-level]')];
+    const ids = ports.map(port => port.dataset.level!);
+    const current = suggestedLevel(progress, ids);
+    const finished = ids.filter(id => progress.levels.includes(id)).length;
+    const total = document.querySelector<HTMLElement>('[data-total]');
+    if (total) total.textContent = `${finished} dari ${ids.length} pulau selesai`;
+    for (const port of ports) {
+      const { level, title, targets } = port.dataset;
+      const questions = targets!.split(',');
+      const index = resumeIndex(progress, level!, questions);
+      const done = progress.levels.includes(level!);
+      const active = level === current;
+      port.toggleAttribute('data-done', done);
+      port.toggleAttribute('data-next', active && !done);
+      const detailed = port.closest('.island-list');
+      port.querySelector('[data-action]')!.textContent = index ? `Lanjut · ${index}/${questions.length}`
+        : done ? 'Selesai' : active ? 'Mulai' : detailed ? `${questions.length} huruf` : '';
+      const start = document.querySelector<HTMLAnchorElement>('[data-start]');
+      if (active && start) {
+        start.href = port.href;
+        start.querySelector('span')!.textContent = index ? 'Lanjut main' : done ? 'Main lagi' : 'Mulai main';
+        document.querySelector('[data-destination]')!.textContent = title + ' · ' +
+          (index ? `Huruf ${index + 1} dari ${questions.length}` : `${questions.length} huruf`);
+      }
+    }
+  }
+  showProgress();
+  window.addEventListener('pageshow', showProgress);
+  window.addEventListener('storage', showProgress);
+</script>

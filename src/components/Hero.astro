@@ -1,0 +1,159 @@
+---
+import Icon from './Icon.astro';
+---
+<section class="hero" aria-labelledby="page-title">
+  <div class="shell">
+    <div class="intro">
+      <div class="profession" lang="en" dir="ltr">
+        <Icon name="pen" size={22} />
+        Education Consultant &amp; Learning Architect
+      </div>
+      <h1 id="page-title" lang="id" dir="ltr">Akar <span>&amp;</span> <em>Nalar<svg width="272" height="27" viewBox="0 0 272 27" fill="none" aria-hidden="true">
+          <path d="M2 19C54 20 121 3 170 6s61 15 92 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M42 25C100 19 130 4 190 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="265" cy="9" r="5.5" fill="var(--light)" />
+        </svg></em></h1>
+      <p data-i18n-id="Saya Yahya Nursidik, praktisi dan konsultan pendidikan dengan pengalaman lebih dari 14 tahun di bidang pendidikan dan teknologi."
+        data-i18n-en="I’m Yahya Nursidik, an educator and consultant with more than 14 years of experience in education and technology.">Saya Yahya Nursidik, praktisi dan konsultan pendidikan dengan pengalaman lebih dari 14 tahun di bidang pendidikan dan teknologi.</p>
+      <div class="hero-actions">
+        <a class="button" href="#karya">
+          <Icon name="catalog" />
+          <span data-i18n-id="Jelajahi katalog" data-i18n-en="Browse the catalog">Jelajahi katalog</span>
+        </a>
+        <a class="button secondary" href="#kegiatan" data-i18n-id="Kelas & kegiatan" data-i18n-en="Classes & programs">Kelas & kegiatan</a>
+      </div>
+    </div>
+  </div>
+  <img src="/images/meja-belajar.webp"
+    srcset="/images/meja-belajar-kecil.webp 896w, /images/meja-belajar.webp 1705w"
+    sizes="(max-width: 48rem) 100vw, (min-width: 90rem) 1184px, 65vw"
+    width="1705" height="923" fetchpriority="high"
+    alt="Jurnal dengan sketsa akar tanaman, buku dan laptop menghadap terasering di kaki gunung."
+    data-alt-id="Jurnal dengan sketsa akar tanaman, buku dan laptop menghadap terasering di kaki gunung."
+    data-alt-en="A journal with a study of plant roots, books and a laptop overlooking terraced fields at the foot of a mountain." />
+</section>
+<style>
+  .hero {
+    position: relative;
+    background: var(--parchment);
+    isolation: isolate;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero img {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 60%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+    mask-image: linear-gradient(to right, transparent 2%, black 22%);
+    z-index: -1;
+  }
+  :global(html[dir=rtl]) .hero img { transform: scaleX(-1); }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 48%;
+    min-height: clamp(25rem, 33vw, 36rem);
+    padding-block: clamp(3.2rem, 4.7vw, 5.8rem);
+  }
+  .profession {
+    display: flex;
+    gap: .65rem;
+    align-items: center;
+    align-self: flex-start;
+    color: var(--brick);
+    font: 550 clamp(.93rem, 1.1vw, 1.1rem)/1.45 var(--body);
+  }
+  h1 {
+    font: 500 clamp(3.9rem, 6.55vw, 6.15rem)/1 var(--display);
+    margin-block-start: .26em;
+    letter-spacing: -.033em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  h1 span { font-weight: 380; font-style: italic; font-size: .83em; }
+  h1 em {
+    display: inline-block;
+    position: relative;
+    font-weight: 475;
+    color: var(--brick);
+    letter-spacing: -.035em;
+  }
+  h1 svg {
+    width: 99%;
+    height: auto;
+    position: absolute;
+    left: 1%;
+    bottom: -.035em;
+  }
+  :global(html[dir=rtl]) h1 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    text-align: right;
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+  :global(html[dir=rtl]) h1 em { font-style: italic; line-height: 1; }
+  .intro p {
+    max-width: min(92%, 27em);
+    font-size: clamp(1.05rem, 1.33vw, 1.25rem);
+    line-height: 1.6;
+    color: var(--muted);
+    margin-block: clamp(1.35rem, 1.9vw, 2rem) 1.85rem;
+    text-wrap: pretty;
+  }
+  .hero-actions { display: flex; gap: .85rem; flex-wrap: wrap; }
+  @media (min-width: 105rem) {
+    .hero img { width: min(calc(50% + 10rem), 74rem); object-position: center 56%; }
+  }
+  @media (max-width: 74rem) and (min-width: 48.01rem) {
+    .hero img { width: 58%; object-position: 38% center; }
+    .intro { width: 48%; min-height: 23rem; padding-block: 3.1rem; }
+    .intro p { font-size: 1rem; }
+    .hero-actions { gap: .5rem; }
+    .button { font-size: .87rem; padding-inline: .8rem; }
+    .profession { font-size: clamp(.83rem, 1.45vw, 1rem); gap: .42rem; }
+    h1 { font-size: 6.85vw; }
+  }
+  @media (max-width: 48rem) {
+    .intro { width: 100%; min-height: 0; padding-block: 2.5rem 1.15rem; }
+    .profession { font-size: clamp(.75rem, 3.64vw, 1rem); gap: .4rem; }
+    .profession :global(svg) { width: 1.35em; height: 1.35em; }
+    h1 { font-size: clamp(2.8rem, 14.7vw, 5.1rem); margin-block-start: .36em; }
+    .intro p { margin-block: 1.15rem 1.3rem; font-size: 1rem; max-width: 29em; }
+    .hero-actions { gap: .6rem; }
+    .button { font-size: clamp(.81rem, 3.65vw, .96rem); padding-inline: clamp(.65rem, 3vw, 1.2rem); gap: .4rem; }
+    .hero img {
+      position: relative;
+      width: 100%;
+      height: clamp(12rem, 53vw, 21rem);
+      object-position: 78% 50%;
+      mask-image: linear-gradient(to bottom, transparent, black 15%);
+    }
+  }
+  @media (max-width: 25rem) {
+    :global(html[lang=en]) .hero-actions :global(svg) { display: none; }
+  }
+  @media (max-width: 22rem) {
+    .hero-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+    .hero-actions .button { padding-inline: .35rem; }
+    .hero-actions :global(svg) { display: none; }
+  }
+  :global(html[data-size]) h1 { font-size: min(5.6rem, 8.7vw); white-space: normal; }
+  :global(html[data-size]) .profession { font-size: .93rem; }
+  :global(html[data-size]) .hero-actions { display: flex; }
+  :global(html[data-size]) .button { font-size: .93rem; padding-inline: .85em; }
+  @media (max-width: 60rem) {
+    :global(html[data-size]) .intro { width: 100%; min-height: 0; padding-block: 1.8rem 1rem; }
+    :global(html[data-size]) h1 { font-size: min(3.6rem, 23vw); }
+    :global(html[data-size]) .intro p { max-width: 100%; }
+    :global(html[data-size]) .hero img {
+      position: relative;
+      width: 100%;
+      height: min(53vw, 21rem);
+      mask-image: linear-gradient(to bottom, transparent, black 15%);
+    }
+  }
+</style>

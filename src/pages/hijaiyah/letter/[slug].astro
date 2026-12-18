@@ -1,75 +1,95 @@
 ---
 import HijaiyahLayout from '../../../layouts/HijaiyahLayout.astro';
 import AudioButton from '../../../components/hijaiyah/react/AudioButton';
+import TracingBoard from '../../../components/hijaiyah/react/TracingBoard';
+import PlayIcon from '../../../components/hijaiyah/PlayIcon';
+import { getLessons } from '../../../lib/lessons';
+import { harakat, harakatDeck, syllable } from '../../../lib/harakat';
 import { getCollection } from 'astro:content';
 
 export const prerender = true;
-
 export async function getStaticPaths() {
-    const letters = await getCollection('hijaiyahLetters');
-    return letters.map(letter => ({
-        params: { slug: letter.id },
-        props: { letter },
-    }));
+  const { letters, islands } = await getLessons();
+  const alphabet = letters.map(({ slug, name, audio }) => ({ slug, name, audio: !!audio }));
+  const makhraj = new Map((await getCollection('hijaiyahLetters')).map(item => [item.id, item.data.makhrajSimple?.trim()]));
+  return letters.map((letter, i) => ({
+    params: { slug: letter.slug },
+    props: { letter, i, alphabet, makhraj: makhraj.get(letter.slug),
+      island: islands.find(item => item.targets.includes(letter.slug)) },
+  }));
 }
-
-const { letter } = Astro.props;
+const { letter, i, alphabet, makhraj, island } = Astro.props;
+const name = letter.slug === 'ha-besar' ? 'Ha (هـ)' : letter.name;
+const [voiced] = harakatDeck([letter]);
 ---
-
-<HijaiyahLayout title={`Huruf ${letter.data.nameLatin}`}>
-    <div class="px-4 py-8 max-w-lg mx-auto">
-        <div class="flex items-center mb-8">
-            <a href="/hijaiyah/letters" class="w-10 h-10 flex items-center justify-center rounded-full bg-white shadow-sm text-[#0F4C5C] hover:bg-gray-50 mr-4">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-            </a>
-            <h1 class="text-xl font-bold text-[#0F4C5C]">Detail Huruf</h1>
-        </div>
-
-        <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-[#83C5BE]/20 mb-6 relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-[#E3F0E5] rounded-full -mt-10 -mr-10 opacity-50"></div>
-            
-            <div class="relative z-10 flex flex-col items-center">
-                <div class="text-9xl font-arabic text-[#0F4C5C] mb-2 leading-none">
-                    {letter.data.arabicLetter}
-                </div>
-                <div class="text-2xl font-bold text-[#FFD166] mb-8">
-                    {letter.data.nameArabic}
-                </div>
-                
-                <AudioButton client:load audioPath={letter.data.audioPath} size="lg" />
-            </div>
-        </div>
-
-        <div class="space-y-4">
-            {letter.data.shortReadingGuide && (
-                <div class="bg-[#FFFDF7] rounded-3xl p-6 border border-[#FFD166]/30">
-                    <h3 class="text-sm font-bold text-[#FFD166] mb-2 flex items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        Cara Membaca
-                    </h3>
-                    <p class="text-[#0F4C5C]/80 leading-relaxed">
-                        {letter.data.shortReadingGuide}
-                    </p>
-                </div>
-            )}
-
-            {letter.data.makhrajSimple && (
-                <div class="bg-[#E3F0E5] rounded-3xl p-6 border border-[#83C5BE]/30">
-                    <h3 class="text-sm font-bold text-[#83C5BE] mb-2 flex items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        Tempat Keluar (Makhraj)
-                    </h3>
-                    <p class="text-[#0F4C5C]/80 leading-relaxed">
-                        {letter.data.makhrajSimple}
-                    </p>
-                </div>
-            )}
-        </div>
+<HijaiyahLayout title={`Huruf ${name}`}>
+  <div class="play-stage flashcard" id="gambar">
+    <div class="stage-heading">
+      <a class="back-button" href="/hijaiyah/letters" data-back-cards aria-label="Kembali ke kartu huruf"><PlayIcon name="left" /></a>
+      <h1>Huruf {name}</h1>
+      <span class="card-index">{i + 1}/{alphabet.length}</span>
     </div>
+    <div class="letter-sheet">
+      <div class="letter-top">
+        <div>
+          <strong lang="ar" dir="rtl">{letter.arabicName}</strong>
+          <p>{letter.hint}</p>
+        </div>
+        {letter.audio && <AudioButton client:load audioPath={letter.audio} />}
+      </div>
+      <h2>Tebalkan dengan jari</h2>
+      <TracingBoard client:load glyph={letter.glyph} name={name} />
+    </div>
+    <nav aria-label="Pindah kartu" class="card-steps" data-current={letter.slug} data-cards={JSON.stringify(alphabet)}>
+      {[-1, 1].map(direction => {
+        const sibling = alphabet[i + direction];
+        return <a data-sibling={sibling ? '' : undefined} data-direction={direction}
+          class:list={['play-button', direction < 0 ? 'secondary' : 'primary']}
+          href={sibling ? `/hijaiyah/letter/${sibling.slug}` : '/hijaiyah/letters'}>
+          {direction < 0 && <PlayIcon name="left" />}
+          <span>{sibling?.name ?? 'Kartu huruf'}</span>
+          {direction > 0 && <PlayIcon name="right" />}
+        </a>;
+      })}
+    </nav>
+    {voiced && <a class="harakat-link" href={`/hijaiyah/harakat?huruf=${letter.slug}`}>
+      <span lang="ar" aria-hidden="true">{harakat.map(mark => syllable(voiced, mark).glyph).join(' ')}</span>
+      Belajar harakat<PlayIcon name="right" size={20} />
+    </a>}
+    {island && <a class="play-inline" href={`/hijaiyah/level/${island.id}`}><PlayIcon name="play" size={18} />Main di {island.title}</a>}
+    {makhraj && !/(?:\.\.\.|…)\s*$/.test(makhraj) && (
+      <details class="parent-note">
+        <summary>Untuk orang tua · Makhraj {name}</summary>
+        <p>{makhraj}</p>
+        <p>Contohkan bunyinya bersama guru Al-Qur’an.</p>
+      </details>
+    )}
+  </div>
 </HijaiyahLayout>
+<script>
+  import { filterCards, type Card } from '../../../lib/hijaiyah';
+  import { readProgress } from '../../../lib/progress';
+  const from = new URL(location.href).searchParams.get('filter');
+  if (from && ['learned', 'unlearned', 'mirip', 'audio'].includes(from)) {
+    const nav = document.querySelector<HTMLElement>('[data-cards]')!;
+    const cards: (Card & { name: string })[] = JSON.parse(nav.dataset.cards!);
+    const back = document.querySelector<HTMLAnchorElement>('[data-back-cards]')!;
+    back.search = '?filter=' + from;
+    const update = () => {
+      const deck = filterCards(cards, from, readProgress().letters);
+      const index = deck.findIndex(item => item.slug === nav.dataset.current);
+      const current = document.querySelector<HTMLElement>('.card-index')!;
+      current.textContent = index >= 0 ? `${index + 1}/${deck.length}` : '';
+      for (const link of nav.querySelectorAll<HTMLAnchorElement>('[data-direction]')) {
+        const sibling = index < 0 ? null : deck[index + Number(link.dataset.direction)];
+        link.href = sibling ? `/hijaiyah/letter/${sibling.slug}${back.search}` : back.href;
+        link.toggleAttribute('data-sibling', !!sibling);
+        link.querySelector('span')!.textContent = sibling ? sibling.name : 'Kartu huruf';
+        link.hidden = !sibling && link.dataset.direction === '1' && (deck.length < 2 || index < 0);
+      }
+    };
+    update();
+    window.addEventListener('pageshow', update);
+    window.addEventListener('storage', update);
+  }
+</script>

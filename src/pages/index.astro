@@ -1,12 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Carousel from '../components/Carousel.astro';
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import CurrentWork from '../components/CurrentWork.astro';
+import { previewUrl } from '../lib/previews';
 import { createReader } from '@keystatic/core/reader';
 import keystaticConfig from '../../keystatic.config';
 
 const reader = createReader(process.cwd(), keystaticConfig);
-const jadwal = await reader.collections.jadwal.all();
-const buku = await reader.collections.buku.all();
+const [jadwal, buku] = await Promise.all([
+  reader.collections.jadwal.all(),
+  reader.collections.buku.all()
+]);
 
 const jadwalOrder = [
   'Kelas Guru PAUD Profesional',
@@ -39,12 +45,6 @@ const scheduleTranslations = {
 type ScheduleField = keyof typeof scheduleTranslations;
 const scheduleEn = (value: string, field: ScheduleField) =>
   (scheduleTranslations[field] as Record<string, string>)[value] ?? value;
-
-const themes = [
-  { number: '01', title: 'Keluarga & pengasuhan', titleEn: 'Family & parenting', copy: 'Rutinitas keluarga, read-aloud, dan cara menemani tumbuh kembang anak dengan lebih sadar.', copyEn: 'Family routines, read-aloud practices, and ways to accompany children with greater awareness.' },
-  { number: '02', title: 'Pembelajaran anak', titleEn: "Children's learning", copy: 'Catatan praktis tentang homeschooling PAUD, perkembangan anak, dan pembelajaran yang dekat dengan keseharian.', copyEn: 'Practical notes on early childhood homeschooling, child development, and learning close to daily life.' },
-  { number: '03', title: 'Kepemimpinan pendidikan', titleEn: 'Educational leadership', copy: 'Gagasan untuk guru dan pengelola lembaga mengenai budaya belajar, tata kelola, dan perbaikan bertahap.', copyEn: 'Ideas for teachers and school managers on learning culture, governance, and gradual improvement.' }
-];
 
 const childrenBooks = [
   {
@@ -189,17 +189,33 @@ interface PortfolioItem {
   accent: string;
   external?: boolean;
   portfolioGroup?: 'platform' | 'experiment';
-  imageUrl?: string;
-  imageAlt?: string;
-  imageAltEn?: string;
+  imageUrl: string;
+  imageAlt: string;
+  imageAltEn: string;
 }
 
 const systems: PortfolioItem[] = [
   {
+    label: 'Cerita anak & keluarga',
+    labelEn: 'Stories for children and families',
+    title: 'Ayah Bercerita',
+    titleEn: 'Ayah Bercerita',
+    copy: 'Cerita pendek dan video untuk mengajak anak mengenal Allah, mengamati alam, dan belajar adab. Di Catatan Ayah, orang tua bisa menemukan ide kegiatan bersama anak.',
+    copyEn: 'Short stories and videos help children learn about Allah, observe nature and practice good manners. Notes for Fathers offers ideas for activities to do together.',
+    link: 'https://www.ayahbercerita.my.id/',
+    action: 'Kunjungi Ayah Bercerita',
+    actionEn: 'Visit Ayah Bercerita',
+    accent: 'AB',
+    external: true,
+    imageUrl: '/images/portfolio/ayah-bercerita.png',
+    imageAlt: 'Beranda Ayah Bercerita dengan ilustrasi tunas, kaca pembesar, dan buku terbuka',
+    imageAltEn: 'Ayah Bercerita homepage with a seedling, a magnifying glass and an open book'
+  },
+  {
     label: 'Website & sistem informasi - Lembaga beladiri',
     labelEn: 'Website & information system - Martial arts institution',
-    title: 'Tsufuk Indonesia — Website & Sistem Informasi Beladiri',
-    titleEn: 'Tsufuk Indonesia — Martial Arts Website & Information System',
+    title: 'Tsufuk Indonesia',
+    titleEn: 'Tsufuk Indonesia',
     copy: 'Website dan sistem informasi lembaga beladiri Tsufuk Indonesia untuk profil, program, keanggotaan, dan pengelolaan pembinaan. Mencakup event organizer untuk kegiatan dan ekshibisi, serta learning progress untuk memantau latihan, kehadiran, penguasaan jurus, dan kenaikan tingkat. Platform dalam tahap pengembangan dan uji coba.',
     copyEn: 'A website and information system for Tsufuk Indonesia, covering its profile, programs, membership, and training administration. Includes event organization for activities and exhibitions, plus learning progress tracking for training, attendance, technique mastery, and grading. The platform is under development and testing.',
     link: 'https://tsufuk.web.id/',
@@ -247,15 +263,18 @@ const systems: PortfolioItem[] = [
   {
     label: 'Landing page - Informasi',
     labelEn: 'Landing page - Information',
-    title: 'Landing Page Tarbiyah Sunnah Lab School',
-    titleEn: 'Tarbiyah Sunnah Lab School Landing Page',
+    title: 'Pintas Tarbiyah Sunnah',
+    titleEn: 'Pintas Tarbiyah Sunnah',
     copy: 'Halaman ringkas untuk membantu calon orang tua dan pengunjung menemukan informasi penting, tautan layanan, serta kanal komunikasi sekolah dengan lebih cepat.',
     copyEn: 'A concise page that helps prospective parents and visitors quickly find key information, service links, and school communication channels.',
     link: 'https://pintas.tslabschool.sch.id/',
     action: 'Buka landing page',
     actionEn: 'Open landing page',
     accent: 'LP',
-    external: true
+    external: true,
+    imageUrl: '/images/portfolio/tsl-pintas.webp',
+    imageAlt: 'Pintas dengan tautan pendaftaran dan layanan orang tua',
+    imageAltEn: 'Pintas with school admissions and parent links'
   },
   {
     label: 'Sistem informasi - Sekolah',
@@ -269,6 +288,7 @@ const systems: PortfolioItem[] = [
     actionEn: 'Visit portal',
     accent: 'TSL',
     external: true,
+    portfolioGroup: 'platform',
     imageUrl: '/images/portfolio/sistem-informasi-tsl-lab-school.png',
     imageAlt: 'Tampilan pusat kendali Sistem Informasi Akademik dan Operasional Tarbiyah Sunnah Lab School',
     imageAltEn: 'Control center for the Academic and Operational Information System of Tarbiyah Sunnah Lab School'
@@ -285,6 +305,7 @@ const systems: PortfolioItem[] = [
     actionEn: 'Visit LMS',
     accent: 'LMS',
     external: true,
+    portfolioGroup: 'platform',
     imageUrl: '/images/portfolio/lms-yayasan-pendidikan-ihsanul-adab.png',
     imageAlt: 'Portal peserta Learning Management System Yayasan Pendidikan Ihsanul Adab',
     imageAltEn: 'Participant portal for the Ihsanul Adab Education Foundation Learning Management System'
@@ -300,7 +321,10 @@ const systems: PortfolioItem[] = [
     action: 'Buka website',
     actionEn: 'Open website',
     accent: 'IA',
-    external: true
+    external: true,
+    imageUrl: '/images/portfolio/ihsanul-adab.webp',
+    imageAlt: 'Beranda Yayasan Pendidikan Ihsanul Adab dengan pilihan program',
+    imageAltEn: 'Ihsanul Adab Education Foundation homepage and programs'
   },
   {
     label: 'Perpustakaan digital - Islam',
@@ -331,8 +355,8 @@ const systems: PortfolioItem[] = [
     accent: 'BK',
     external: true,
     imageUrl: '/images/portfolio/books-by-ibu-kakang.png',
-    imageAlt: 'Halaman beranda Books by Ibunya Kakang',
-    imageAltEn: 'Books by Ibunya Kakang homepage'
+    imageAlt: 'Beranda Books by Ibu Kakang dengan pilihan buku anak',
+    imageAltEn: 'Books by Ibu Kakang homepage with children’s books'
   },
   {
     label: 'Website lembaga - Pendidikan',
@@ -345,7 +369,10 @@ const systems: PortfolioItem[] = [
     action: 'Buka website',
     actionEn: 'Open website',
     accent: 'TSL',
-    external: true
+    external: true,
+    imageUrl: '/images/portfolio/tarbiyah-sunnah-learning.webp',
+    imageAlt: 'Beranda Tarbiyah Sunnah Learning dengan pilihan program belajar',
+    imageAltEn: 'Tarbiyah Sunnah Learning homepage with study programs'
   },
   {
     label: "Sistem informasi - Ma'had",
@@ -354,7 +381,7 @@ const systems: PortfolioItem[] = [
     titleEn: "Academic and Operational Information System for Ma'had Tarbiyah Sunnah",
     copy: "Sistem informasi terpadu untuk membantu pengelolaan kegiatan akademik, administrasi, dan operasional Ma'had Tarbiyah Sunnah dalam satu ruang kerja digital.",
     copyEn: "An integrated information system supporting the academic, administrative, and operational activities of Ma'had Tarbiyah Sunnah in one digital workspace.",
-    link: 'http://hub.mahadtarbiyahsunnah.com/',
+    link: 'https://hub.mahadtarbiyahsunnah.com/',
     action: 'Kunjungi sistem',
     actionEn: 'Visit system',
     accent: 'MTS',
@@ -376,7 +403,10 @@ const systems: PortfolioItem[] = [
     actionEn: 'Visit IhsanCloud',
     accent: 'IC',
     external: true,
-    portfolioGroup: 'platform'
+    portfolioGroup: 'platform',
+    imageUrl: '/images/portfolio/ihsancloud.webp',
+    imageAlt: 'IhsanCloud dengan contoh ringkasan data lembaga',
+    imageAltEn: 'IhsanCloud with a sample institution overview'
   },
   {
     label: 'Sistem informasi - Komunitas',
@@ -385,11 +415,11 @@ const systems: PortfolioItem[] = [
     titleEn: 'WargaHub',
     copy: 'Sistem informasi untuk membantu pengelolaan komplek, perumahan, RT, dan RW; mencakup data warga, hunian, iuran, pembayaran, hingga komunikasi layanan warga dalam satu pusat kendali.',
     copyEn: 'An information system for managing residential communities, housing complexes, neighborhood associations, and community units, covering residents, homes, fees, payments, and resident services from one control center.',
-    link: 'https://gs.yahyanursidik.my.id/',
-    action: 'Kunjungi WargaHub',
-    actionEn: 'Visit WargaHub',
+    link: '',
+    action: 'Pratinjau saja',
+    actionEn: 'Preview only',
     accent: 'WH',
-    external: true,
+    external: false,
     portfolioGroup: 'platform',
     imageUrl: '/images/portfolio/wargahub.png',
     imageAlt: 'Dashboard eksekutif WargaHub untuk pengelolaan komplek dan layanan warga',
@@ -496,8 +526,8 @@ const systems: PortfolioItem[] = [
   {
     label: 'Aplikasi pembelajaran - Matematika SD',
     labelEn: 'Learning app - Elementary mathematics',
-    title: 'PahamHitung — Belajar Matematika SD',
-    titleEn: 'PahamHitung — Elementary Mathematics',
+    title: 'PahamHitung',
+    titleEn: 'PahamHitung',
     copy: 'Website belajar matematika untuk anak SD kelas 1–6. Anak mengeksplorasi konsep melalui benda, gambar, simbol, dan aktivitas interaktif, dengan panduan bagi orang tua atau pendamping.',
     copyEn: 'A mathematics learning website for grades 1–6. Children explore concepts through objects, pictures, symbols, and interactive activities, with guidance for parents and learning companions.',
     link: 'https://hitung.yahyanursidik.my.id/',
@@ -517,7 +547,7 @@ const systems: PortfolioItem[] = [
     titleEn: 'Hafalku',
     copy: "Teman belajar hafalan Al-Qur'an dari Juz Amma. Pilih surah dan ayat, dengarkan audio bacaannya, lalu atur pengulangan untuk berlatih secara bertahap, termasuk mulai dari surah-surah pendek.",
     copyEn: "A Qur'an memorization companion starting with Juz Amma. Choose a surah and verse, listen to the recitation, and adjust repetition to practice gradually, including starting with short surahs.",
-    link: 'https://hafalku.yahyanursidik.my.id/',
+    link: 'https://hafalku.vercel.app/',
     action: 'Buka Hafalku',
     actionEn: 'Open Hafalku',
     accent: 'HQ',
@@ -530,11 +560,11 @@ const systems: PortfolioItem[] = [
   {
     label: 'Aplikasi pembelajaran - Doa harian',
     labelEn: 'Learning app - Daily supplications',
-    title: 'Doaku — Hafalku Doa',
-    titleEn: 'Doaku — Hafalku Doa',
+    title: 'Doaku (Hafalku Doa)',
+    titleEn: 'Doaku (Hafalku Doa)',
     copy: 'Aplikasi belajar dan menghafal doa harian bersama orang tua atau guru. Pilih doa, baca teks Arab, Latin, dan artinya, lalu ikuti latihan hafalan dan pengulangan secara bertahap.',
     copyEn: 'An app for learning and memorizing daily supplications with parents or teachers. Choose a supplication, read its Arabic text, transliteration, and meaning, then practice memorization and repetition step by step.',
-    link: 'https://doaku.yahyanursidik.my.id/',
+    link: 'https://hafalkudoa.vercel.app/',
     action: 'Buka Doaku',
     actionEn: 'Open Doaku',
     accent: 'DOA',
@@ -547,8 +577,8 @@ const systems: PortfolioItem[] = [
   {
     label: 'Aplikasi dokumen - PDF ke EPUB',
     labelEn: 'Document app - PDF to EPUB',
-    title: 'ArabicReflow — Konversi PDF ke EPUB',
-    titleEn: 'ArabicReflow — PDF to EPUB Converter',
+    title: 'ArabicReflow',
+    titleEn: 'ArabicReflow',
     copy: 'Aplikasi konversi dokumen PDF yang mengandung teks Arab dan Latin menjadi EPUB yang menyesuaikan ukuran layar. Unggah PDF, konversi dokumen, tinjau teks dengan membandingkannya terhadap sumber, lalu unduh hasil EPUB untuk pengalaman membaca yang lebih nyaman.',
     copyEn: 'An app for converting PDF documents containing Arabic and Latin text into EPUB books that adapt to the screen. Upload a PDF, convert the document, review the text against the source, then download the EPUB for a more comfortable reading experience.',
     link: '',
@@ -563,340 +593,186 @@ const systems: PortfolioItem[] = [
   }
 ];
 
-const portfolioGroups = [
-  {
-    id: 'portfolio-platform',
-    title: 'Platform & sistem',
-    titleEn: 'Platforms & systems',
-    copy: 'Ruang kerja digital untuk pembelajaran, administrasi, dan operasional lembaga.',
-    copyEn: 'Digital workspaces for learning, administration, and institutional operations.',
-    items: systems.filter((item) => item.portfolioGroup === 'platform' || item.link.includes('hub.'))
-  },
-  {
-    id: 'portfolio-website',
-    title: 'Website & layanan digital',
-    titleEn: 'Websites & digital services',
-    copy: 'Website publik yang membantu organisasi, program, dan produk hadir lebih mudah ditemukan.',
-    copyEn: 'Public websites that help organizations, programs, and products become easier to find.',
-    items: systems.filter((item) => item.external && !item.portfolioGroup && !item.link.includes('hub.'))
-  },
-  {
-    id: 'portfolio-experiment',
-    title: 'Aplikasi pembelajaran & eksperimen',
-    titleEn: 'Learning apps & experiments',
-    copy: 'Prototipe interaktif untuk membuka cara belajar yang lebih aktif dan menyenangkan.',
-    copyEn: 'Interactive prototypes that open more active and enjoyable ways to learn.',
-    items: systems.filter((item) => item.portfolioGroup === 'experiment' || !item.external)
-  }
-];
 
-const writingAreas = [
-  { title: 'Pendidikan & sekolah', titleEn: 'Education & schools', copy: 'Refleksi mengenai pembelajaran, budaya sekolah, dan praktik baik yang dapat dicoba secara bertahap.', copyEn: 'Reflections on learning, school culture, and good practices that can be tried gradually.' },
-  { title: 'Keluarga & tumbuh kembang', titleEn: 'Family & development', copy: 'Tulisan untuk orang tua tentang kebiasaan kecil, pengasuhan, serta proses belajar anak di rumah.', copyEn: 'Writing for parents about small habits, parenting, and children\'s learning at home.' },
-  { title: 'Teknologi pembelajaran', titleEn: 'Learning technology', copy: 'Catatan dari proses merancang media, LMS, dan sistem digital yang tetap berpihak pada kebutuhan manusia.', copyEn: 'Notes from designing media, LMS platforms, and digital systems that remain centered on human needs.' }
+const categories = {
+  book: { id: 'Buku', en: 'Books' },
+  website: { id: 'Situs web', en: 'Websites' },
+  platform: { id: 'Platform', en: 'Platforms' },
+  experiment: { id: 'Aplikasi', en: 'Apps' }
+};
+type Category = keyof typeof categories;
+type BookEntry = typeof childrenBooks[number] & {
+  titleAr?: string;
+  descriptionAr?: string;
+  subtitle?: string;
+  subtitleEn?: string;
+};
+const publications: BookEntry[] = [...childrenBooks, ...educationBooks];
+const books = publications.map(item => ({
+  ...item, category: 'book' as const, link: item.downloadUrl,
+  action: 'Unduh PDF', actionEn: 'Download PDF'
+}));
+const cmsBooks = buku.map(({entry}) => ({
+  ...entry, category: 'book' as const, titleEn: entry.title,
+  descriptionEn: entry.description, coverUrl: entry.coverUrl ?? '',
+  action: 'Lihat buku', actionEn: 'View book'
+}));
+const projects = systems.map(item => ({
+  ...item, category: item.portfolioGroup ?? 'website' as Category
+}));
+const works = [...books, ...cmsBooks, ...projects];
+const featured = [
+  books[0], projects.find(item => item.link === 'https://www.ayahbercerita.my.id/'),
+  books[1], projects.find(item => item.title === 'Tsufuk Indonesia'),
+  projects.find(item => item.title === 'PahamHitung'), books[2],
+  projects.find(item => item.title === 'Perpustakaan Digital Islam'), books[7]
+];
+const catalog = [...new Set([...featured, ...works])].filter(item => item != null);
+const filters = Object.entries(categories).map(([key, value]) => ({
+  key, ...value, count: catalog.filter(item => item.category === key).length
+}));
+const writing = [
+  { image: 'post-1', title: 'Pengelolaan Kelas Sekolah Islam', titleEn: 'Classroom Management in Islamic Schools' },
+  { image: 'post-2', title: 'Bagaimana Membuat Kurikulum Khas Sekolah Islam?', titleEn: 'How Can an Islamic School Design Its Own Curriculum?' },
+  { image: 'post-3', title: 'Kemandirian Anak Usia Dini', titleEn: 'Independence in Early Childhood' }
 ];
 ---
-
-<Layout
-  title="Yahya Nursidik — Karya, Aplikasi, dan Catatan Pendidikan"
-  description="Arsip e-book, sistem dan aplikasi pendidikan, tulisan, serta kegiatan Yahya Nursidik."
->
-  <section class="hero relative overflow-hidden border-b border-[var(--color-rule)]">
-    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/videos/interior-desks-poster.svg" aria-hidden="true" tabindex="-1">
-      <source src="/videos/interior-desks.mp4" type="video/mp4" />
-    </video>
-    <div class="hero-overlay" aria-hidden="true"></div>
-    <div class="shell hero-content relative grid min-h-[calc(95svh-110px)] grid-cols-[minmax(0,1fr)] items-center gap-12 py-16 lg:grid-cols-[1.15fr_.85fr] lg:py-16">
-      <div class="hero-intro">
-        <p class="section-label !text-[var(--color-accent-soft)]" data-i18n-id="Ruang karya & pembelajaran" data-i18n-en="Works & learning space">Ruang karya & pembelajaran</p>
-        <h1 class="hero-title mt-6 max-w-3xl min-w-0 text-[var(--color-inverse)]">
-          <span data-i18n-id="Belajar," data-i18n-en="Learn,">Belajar,</span><br /><span data-i18n-id="membuat," data-i18n-en="create,">membuat,</span><br /><span class="text-[var(--color-accent)]" data-i18n-id="berbagi." data-i18n-en="share.">berbagi.</span>
-        </h1>
-        <p class="mt-8 max-w-xl text-base leading-8 text-[var(--color-inverse)] sm:text-lg" data-i18n-id="Saya Yahya Nursidik. Ruang ini merangkum sebagian e-book, aplikasi, tulisan, dan kegiatan yang lahir dari perjalanan di bidang pendidikan dan teknologi pembelajaran." data-i18n-en="I am Yahya Nursidik. This space gathers selected e-books, applications, writing, and programs shaped by a journey in education and learning technology.">
-          Saya Yahya Nursidik. Ruang ini merangkum sebagian e-book, aplikasi, tulisan, dan kegiatan yang lahir dari perjalanan di bidang pendidikan dan teknologi pembelajaran.
-        </p>
-        <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a class="button hero-button" href="#karya"><span data-i18n-id="Jelajahi karya" data-i18n-en="Explore works">Jelajahi karya</span> <span aria-hidden="true">↓</span></a>
-          <a class="button button-secondary hero-button-secondary" href="#tentang" data-i18n-id="Mengenal prosesnya" data-i18n-en="See the process">Mengenal prosesnya</a>
-          <a class="button button-secondary hero-button-secondary" href="#kegiatan" data-i18n-id="Kelas & kegiatan" data-i18n-en="Classes & programs">Kelas & kegiatan</a>
-        </div>
-      </div>
-
-      <aside class="map-card hero-map card relative overflow-hidden p-6 sm:p-7" aria-labelledby="space-map-title">
-        <div class="map-grid" aria-hidden="true"></div>
-        <p id="space-map-title" class="relative text-xs font-bold text-[var(--color-accent-dark)]" data-i18n-id="Di dalam ruang ini" data-i18n-en="Inside this space">Di dalam ruang ini</p>
-        <div class="map-menu relative mt-6">
-          <svg class="map-route" viewBox="0 0 120 430" fill="none" aria-hidden="true">
-            <path class="map-route-shadow" d="M55 24 C18 72 100 102 63 154 C26 205 96 231 55 282 C18 331 78 359 42 408" />
-            <path class="map-route-line" d="M55 24 C18 72 100 102 63 154 C26 205 96 231 55 282 C18 331 78 359 42 408" />
-            <circle class="map-traveler" r="6">
-              <animateMotion dur="7s" repeatCount="indefinite" path="M55 24 C18 72 100 102 63 154 C26 205 96 231 55 282 C18 331 78 359 42 408" />
-            </circle>
-          </svg>
-          <ol class="map-stops">
-            <li><a class="map-link" href="#karya"><span class="map-pin"><b>01</b></span><strong data-i18n-id="E-book & panduan" data-i18n-en="E-books & guides">E-book & panduan</strong><i>&rarr;</i></a></li>
-            {portfolioGroups.map((group, groupIndex) => (
-              <li><a class="map-link" href={`#${group.id}`} data-portfolio-shortcut={group.id}><span class="map-pin"><b>{String(groupIndex + 2).padStart(2, '0')}</b></span><strong data-i18n-id={group.title} data-i18n-en={group.titleEn}>{group.title}</strong><i aria-hidden="true">&rarr;</i></a></li>
-            ))}
-            <li><a class="map-link" href="#tulisan"><span class="map-pin"><b>05</b></span><strong data-i18n-id="Tulisan di berbagai ruang" data-i18n-en="Writing across spaces">Tulisan di berbagai ruang</strong><i>&rarr;</i></a></li>
-            <li><a class="map-link" href="#kegiatan"><span class="map-pin"><b>06</b></span><strong data-i18n-id="Kelas & kegiatan" data-i18n-en="Classes & programs">Kelas & kegiatan</strong><i>&rarr;</i></a></li>
-          </ol>
-        </div>
-        <p class="relative mt-5 text-xs leading-5 text-[var(--color-muted-2)]" data-i18n-id="Enam jalur untuk membaca e-book, menjelajahi platform dan website, mencoba aplikasi pembelajaran, mengikuti tulisan, dan melihat kegiatan." data-i18n-en="Six paths to read e-books, explore platforms and websites, try learning apps, follow writing, and view programs.">Enam jalur untuk membaca e-book, menjelajahi platform dan website, mencoba aplikasi pembelajaran, mengikuti tulisan, dan melihat kegiatan.</p>
-      </aside>
-    </div>
-  </section>
-
-  <section id="karya" class="shell py-24 lg:py-32">
-    <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-      <div>
-        <p class="section-label" data-i18n-id="E-book & panduan" data-i18n-en="E-books & guides">E-book & panduan</p>
-        <h2 class="section-title" data-i18n-id="Gagasan yang dirapikan agar lebih mudah dipraktikkan." data-i18n-en="Ideas organized to be easier to practice.">Gagasan yang dirapikan agar lebih mudah dipraktikkan.</h2>
-      </div>
-      <p class="section-copy lg:max-w-sm" data-i18n-id="Bukan jawaban yang serba selesai, melainkan teman berpikir bagi orang tua, guru, dan pengelola pendidikan." data-i18n-en="Not finished answers, but thinking companions for parents, teachers, and education managers.">Bukan jawaban yang serba selesai, melainkan teman berpikir bagi orang tua, guru, dan pengelola pendidikan.</p>
-    </div>
-
-    <div class="mt-12">
-      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <span class="tag" data-i18n-id="Keluarga & anak" data-i18n-en="Family & children">Keluarga & anak</span>
-          <h3 id="family-books-title" class="mt-4 text-3xl leading-tight text-[var(--color-forest)]" data-i18n-id="Bacaan sederhana untuk menemani keluarga bertumbuh." data-i18n-en="Simple reading to accompany families as they grow.">Bacaan sederhana untuk menemani keluarga bertumbuh.</h3>
-        </div>
-        <p class="max-w-md text-sm leading-6 text-[var(--color-muted-2)]" data-i18n-id="Daftar ini merangkum bacaan keluarga, buku anak, dan panduan rumah yang sedang disiapkan untuk dibagikan secara bertahap." data-i18n-en="This list gathers family readings, children's books, and home guides being prepared for gradual sharing.">Daftar ini merangkum bacaan keluarga, buku anak, dan panduan rumah yang sedang disiapkan untuk dibagikan secara bertahap.</p>
-      </div>
-      <Carousel id="family-books-track" labelledby="family-books-title" total={childrenBooks.length}>
-        {childrenBooks.map((item) => (
-          <article class="card group flex h-full min-w-0 flex-col overflow-hidden" data-book-slide>
-            <div class="book-cover-frame">
-              <img src={item.coverUrl} alt={`Sampul buku ${item.title}`} data-cover-title-id={item.title} data-cover-title-en={item.titleEn} class="book-cover-image" loading="lazy" data-book-cover />
-              <p class="px-6 text-center text-sm text-[var(--color-muted)]" data-book-cover-fallback hidden data-i18n-id="Sampul segera tersedia" data-i18n-en="Cover coming soon">Sampul segera tersedia</p>
-            </div>
-            <div class="flex flex-1 flex-col p-6">
-              <span class="tag" data-i18n-id="E-book keluarga" data-i18n-en="Family e-book">E-book keluarga</span>
-              <h4 class="mt-4 text-2xl leading-tight" data-i18n-id={item.title} data-i18n-en={item.titleEn}>{item.title}</h4>
-              <p class="mt-3 flex-1 text-sm leading-6 text-[var(--color-muted)]" data-i18n-id={item.description} data-i18n-en={item.descriptionEn}>{item.description}</p>
-              {item.downloadUrl ? (
-                <a class="button button-small mt-5 w-full" href={item.downloadUrl} target="_blank" rel="noreferrer" data-i18n-id="Download PDF" data-i18n-en="Download PDF">Download PDF</a>
-              ) : (
-                <span class="mt-5 inline-flex min-h-10 w-full items-center justify-center rounded-full border border-[var(--color-rule)] px-4 py-2 text-center text-xs font-bold text-[var(--color-muted-2)]" data-i18n-id="PDF segera tersedia" data-i18n-en="PDF coming soon">PDF segera tersedia</span>
-              )}
-            </div>
-          </article>
-        ))}
-      </Carousel>
-    </div>
-
-    {buku.length > 0 ? (
-      <div class="mt-12">
-        <h3 id="catalog-books-title" class="text-3xl" data-i18n-id="Koleksi buku lainnya" data-i18n-en="More books" data-i18n-ar="المزيد من الكتب">Koleksi buku lainnya</h3>
-        <Carousel id="catalog-books-track" labelledby="catalog-books-title" total={buku.length}>
-        {buku.map((item) => (
-          <article class="card group overflow-hidden">
-            <div class="book-cover-frame">
-              <img src={item.entry.coverUrl} alt={`Sampul ${item.entry.title}`} data-cover-title-id={item.entry.title} data-cover-title-en={item.entry.title} data-cover-title-ar={item.entry.titleAr} class="book-cover-image" loading="lazy" />
-            </div>
-            <div class="p-6">
-              <span class="tag" data-i18n-id="E-book" data-i18n-en="E-book">E-book</span>
-              <h3 class="mt-4 text-2xl leading-tight" data-i18n-id={item.entry.title} data-i18n-en={item.entry.title} data-i18n-ar={item.entry.titleAr}>{item.entry.title}</h3>
-              <p class="mt-3 text-sm leading-6 text-[var(--color-muted)]" data-i18n-id={item.entry.description} data-i18n-en={item.entry.description} data-i18n-ar={item.entry.descriptionAr}>{item.entry.description}</p>
-              {item.entry.link && <a class="text-link mt-5" href={item.entry.link} target="_blank" rel="noreferrer" data-i18n-id="Lihat detail" data-i18n-en="View details">Lihat detail</a>}
-            </div>
-          </article>
-        ))}
-        </Carousel>
-      </div>
-    ) : (
-      <div class="mt-12 grid gap-4 md:grid-cols-3">
-        {themes.map((item) => (
-          <article class="card p-6 sm:p-7">
-            <span class="font-headline text-3xl text-[var(--color-accent)]">{item.number}</span>
-            <h3 class="mt-10 text-2xl" data-i18n-id={item.title} data-i18n-en={item.titleEn}>{item.title}</h3>
-            <p class="mt-3 text-sm leading-6 text-[var(--color-muted)]" data-i18n-id={item.copy} data-i18n-en={item.copyEn}>{item.copy}</p>
-          </article>
-        ))}
-      </div>
-    )}
-    <p class="mt-7 max-w-2xl text-sm leading-6 text-[var(--color-muted-2)]" data-i18n-id="Katalog lengkap dan tautan baca sedang dirapikan. Untuk sementara, tema-tema di atas menggambarkan arah karya yang tersedia." data-i18n-en="The full catalog and reading links are being organized. For now, the themes above show the direction of available works.">Katalog lengkap dan tautan baca sedang dirapikan. Untuk sementara, tema-tema di atas menggambarkan arah karya yang tersedia.</p>
-
-    <div class="mt-14">
-      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <span class="tag" data-i18n-id="E-book pendidikan" data-i18n-en="Education e-books">E-book pendidikan</span>
-          <h3 id="education-books-title" class="mt-4 text-3xl leading-tight text-[var(--color-forest)]" data-i18n-id="Bacaan akademis, panduan lembaga, dan profesionalitas." data-i18n-en="Academic reading, institutional guides, and professionalism.">Bacaan akademis, panduan lembaga, dan profesionalitas.</h3>
-        </div>
-        <p class="max-w-md text-sm leading-6 text-[var(--color-muted-2)]" data-i18n-id="Kategori ini memuat bahan bacaan akademis, tata kelola lembaga, kepemimpinan pendidikan, dan penguatan profesionalitas pengelola sekolah." data-i18n-en="This category contains academic reading, institutional governance, educational leadership, and professional development for school managers.">Kategori ini memuat bahan bacaan akademis, tata kelola lembaga, kepemimpinan pendidikan, dan penguatan profesionalitas pengelola sekolah.</p>
-      </div>
-      <Carousel id="education-books-track" labelledby="education-books-title" total={educationBooks.length}>
-        {educationBooks.map((item) => (
-          <article class="card group flex h-full flex-col overflow-hidden">
-            <div class="book-cover-frame">
-              <img src={item.coverUrl} alt={`Sampul e-book ${item.title}`} data-cover-title-id={item.title} data-cover-title-en={item.titleEn} class="book-cover-image" loading="lazy" />
-            </div>
-            <div class="flex flex-1 flex-col p-6 sm:p-7">
-              <span class="tag" data-i18n-id="Pendidikan" data-i18n-en="Education">Pendidikan</span>
-              <h4 class="mt-4 text-2xl leading-tight" data-i18n-id={item.title} data-i18n-en={item.titleEn}>{item.title}</h4>
-              <p class="mt-2 text-sm font-semibold leading-6 text-[var(--color-accent)]" data-i18n-id={item.subtitle} data-i18n-en={item.subtitleEn}>{item.subtitle}</p>
-              <p class="mt-3 flex-1 text-sm leading-6 text-[var(--color-muted)]" data-i18n-id={item.description} data-i18n-en={item.descriptionEn}>{item.description}</p>
-              {item.downloadUrl ? (
-                <a class="button button-small mt-5 w-full" href={item.downloadUrl} target="_blank" rel="noreferrer" data-i18n-id="Download PDF" data-i18n-en="Download PDF">Download PDF</a>
-              ) : (
-                <span class="mt-5 inline-flex min-h-10 w-full items-center justify-center rounded-full border border-[var(--color-rule)] px-4 py-2 text-center text-xs font-bold text-[var(--color-muted-2)]" data-i18n-id="PDF segera tersedia" data-i18n-en="PDF coming soon">PDF segera tersedia</span>
-              )}
-            </div>
-          </article>
-        ))}
-      </Carousel>
-    </div>
-  </section>
-
-  <section id="sistem" class="bg-[var(--color-forest-deep)] py-20 text-[var(--color-inverse)] lg:py-28">
-    <div class="shell">
-      <div class="grid gap-8 lg:grid-cols-[1fr_.7fr] lg:items-end">
-        <div>
-          <p class="section-label !text-[var(--color-accent-soft)]" data-i18n-id="Sistem & aplikasi" data-i18n-en="Systems & apps">Sistem & aplikasi</p>
-          <h2 class="mt-4 max-w-3xl min-w-0 font-headline text-[clamp(2.6rem,6vw,4.8rem)] leading-[.98]" data-i18n-id="Ruang digital untuk kebutuhan yang nyata." data-i18n-en="Digital spaces for real needs.">Ruang digital untuk kebutuhan yang nyata.</h2>
-        </div>
-        <p class="leading-7 text-[var(--color-inverse-muted)]" data-i18n-id="Kumpulan karya digital untuk lembaga pendidikan, komunitas, bisnis, dan pembelajar: dari sistem informasi operasional dan platform belajar hingga website publik, katalog, perpustakaan digital, serta layanan yang memudahkan orang menemukan informasi dan mengambil langkah berikutnya." data-i18n-en="A collection of digital work for education institutions, communities, businesses, and learners: from operational information systems and learning platforms to public websites, catalogs, digital libraries, and services that help people find information and take the next step.">Kumpulan karya digital untuk lembaga pendidikan, komunitas, bisnis, dan pembelajar: dari sistem informasi operasional dan platform belajar hingga website publik, katalog, perpustakaan digital, serta layanan yang memudahkan orang menemukan informasi dan mengambil langkah berikutnya.</p>
-      </div>
-
-      <div class="portfolio-filter mt-10">
-        <div class="portfolio-filter-copy">
-          <span data-i18n-id="Saring portofolio" data-i18n-en="Filter portfolio">Saring portofolio</span>
-          <span class="portfolio-count" data-portfolio-count data-total={systems.length} aria-live="polite">{systems.length} karya ditampilkan</span>
-        </div>
-        <div class="portfolio-filter-options" role="group" aria-label="Saring portofolio berdasarkan jenis" data-label-id="Saring portofolio berdasarkan jenis" data-label-en="Filter portfolio by type" data-label-ar="تصفية الأعمال حسب النوع">
-          <button type="button" data-portfolio-filter="all" aria-pressed="true" data-i18n-id="Semua" data-i18n-en="All">Semua</button>
-          {portfolioGroups.map((group) => (
-            <button type="button" data-portfolio-filter={group.id} aria-pressed="false" data-i18n-id={group.title} data-i18n-en={group.titleEn}>{group.title}</button>
-          ))}
-        </div>
-      </div>
-
-      <div class="mt-14 space-y-16 lg:space-y-20">
-        {portfolioGroups.map((group) => (
-          <section id={group.id} class="scroll-mt-36" aria-labelledby={`${group.id}-title`} data-portfolio-group={group.id}>
-            <div class="grid gap-4 border-b border-[var(--color-rule-inverse)] pb-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,.55fr)] sm:items-end">
-              <h3 id={`${group.id}-title`} class="min-w-0 font-headline text-[clamp(2rem,4vw,3rem)] leading-none text-[var(--color-accent-pale)]" data-i18n-id={group.title} data-i18n-en={group.titleEn}>{group.title}</h3>
-              <p class="text-sm leading-6 text-[var(--color-inverse-muted)]" data-i18n-id={group.copy} data-i18n-en={group.copyEn}>{group.copy}</p>
-            </div>
-            <Carousel id={`${group.id}-track`} labelledby={`${group.id}-title`} total={group.items.length} variant="portfolio">
-              {group.items.map((item, itemIndex) => (
-                <article class="portfolio-card group flex h-full min-w-0 flex-col p-6 sm:p-7" data-portfolio-item={group.id} data-portfolio-index={itemIndex}>
-                  <figure class="portfolio-preview -mx-6 -mt-6 mb-6 overflow-hidden border-b border-[var(--color-rule-inverse)] sm:-mx-7 sm:-mt-7">
-                    {item.imageUrl ? (
-                      <img src={item.imageUrl} alt={item.imageAlt || ''} width="1900" height="912" loading="lazy" decoding="async" data-portfolio-preview data-alt-id={item.imageAlt} data-alt-en={item.imageAltEn} />
-                    ) : (
-                      <div class="portfolio-placeholder" aria-hidden="true"><span>{item.accent}</span></div>
-                    )}
-                  </figure>
-                  <div class="flex items-start justify-between gap-5">
-                    <span class="text-xs font-bold text-[var(--color-accent-soft)]" data-i18n-id={item.label} data-i18n-en={item.labelEn}>{item.label}</span>
-                  </div>
-                  <h4 id={`${group.id}-project-${itemIndex}`} class="mt-4 text-2xl leading-tight" data-i18n-id={item.title} data-i18n-en={item.titleEn}>{item.title}</h4>
-                  <p class="mt-3 max-w-lg flex-1 text-sm leading-7 text-[var(--color-inverse-muted)]" data-i18n-id={item.copy} data-i18n-en={item.copyEn}>{item.copy}</p>
-                  <div class="portfolio-card-footer mt-6">
+<Layout>
+  <Hero />
+  <section id="karya" class="shell catalog" aria-labelledby="catalog-title">
+    <Carousel id="catalog-track" labelledby="catalog-title" filters={filters} total={catalog.length}>
+      {catalog.map((item, index) => {
+        const book = 'coverUrl' in item;
+        const image = book ? item.coverUrl : item.imageUrl;
+        const { id, en } = categories[item.category];
+        const titleAr = 'titleAr' in item ? item.titleAr : undefined;
+        const description = book ? item.description : item.copy;
+        const descriptionEn = book ? item.descriptionEn : item.copyEn;
+        const descriptionAr = 'descriptionAr' in item ? item.descriptionAr : undefined;
+        const newTab = book || item.external;
+        const titleProps = { 'data-i18n-id': item.title, 'data-i18n-en': item.titleEn, 'data-i18n-ar': titleAr };
+        const altProps = book
+          ? { alt: `Sampul buku ${item.title}`, 'data-cover-title-id': item.title, 'data-cover-title-en': item.titleEn, 'data-cover-title-ar': titleAr }
+          : { alt: item.imageAlt, 'data-alt-id': item.imageAlt, 'data-alt-en': item.imageAltEn };
+        return (
+          <article data-work={item.category} class="work">
+            <button class="work-open" type="button" aria-haspopup="dialog" aria-controls={`detail-${index}`}>
+              <span class="work-art">
+                {book ? (
+                  <span class="cover">
+                    {image && <img src={previewUrl(image)} width="480" height="680" alt={`Sampul buku ${item.title}`} data-cover-title-id={item.title} data-cover-title-en={item.titleEn} data-cover-title-ar={titleAr} loading="lazy" decoding="async" data-book-cover />}
+                    {image ? <span data-book-cover-fallback hidden>{item.title}</span> : <span>{item.title}</span>}
+                  </span>
+                ) : (
+                  <span class="screen">
+                    <img src={previewUrl(image)} {...altProps} width="848" height="442" loading="lazy" decoding="async" data-portfolio-preview />
+                    <span data-book-cover-fallback hidden>{item.accent}</span>
+                  </span>
+                )}
+              </span>
+              <span class="work-caption">
+                <span class="kind"><Icon name={item.category} size={18} /><span data-i18n-id={id} data-i18n-en={en}>{id}</span></span>
+                <span class="work-name" {...titleProps}>{item.title}</span>
+              </span>
+              <Icon name="external" class="work-arrow" />
+            </button>
+            <dialog id={`detail-${index}`} aria-labelledby={`work-${index}`}>
+              <form method="dialog">
+                <button class="icon-button" type="submit" aria-label="Tutup" data-label-id="Tutup" data-label-en="Close" data-label-ar="إغلاق" autofocus>
+                  <Icon name="close" size={23} />
+                </button>
+              </form>
+              <div class="detail-layout">
+                {image && <div class="detail-art">
+                  <img data-original={image} {...altProps} width={book ? 700 : 1400} height={book ? 990 : 700} decoding="async" />
+                  <span data-book-cover-fallback hidden data-i18n-id="Gambar tidak dapat dimuat" data-i18n-en="Image unavailable">Gambar tidak dapat dimuat</span>
+                </div>}
+                <div class="detail-content">
+                  <p class="kind" data-i18n-id={book ? id : item.label} data-i18n-en={book ? en : item.labelEn}>{book ? id : item.label}</p>
+                  <h3 id={`work-${index}`} {...titleProps}>{item.title}</h3>
+                  {'subtitle' in item && item.subtitle && <p class="subtitle" data-i18n-id={item.subtitle} data-i18n-en={item.subtitleEn}>{item.subtitle}</p>}
+                  {description && <p data-i18n-id={description} data-i18n-en={descriptionEn} data-i18n-ar={descriptionAr}>{description}</p>}
+                  <div class="detail-actions">
                     {item.link ? (
-                      <>
-                        <a class="portfolio-card-link inline-flex items-center gap-2 text-sm font-bold text-[var(--color-inverse)]" href={item.link} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined} aria-labelledby={`${group.id}-project-${itemIndex} ${group.id}-action-${itemIndex}`} aria-describedby={item.external ? `${group.id}-external-${itemIndex}` : undefined}>
-                          <span id={`${group.id}-action-${itemIndex}`} data-i18n-id={item.action} data-i18n-en={item.actionEn}>{item.action}</span><span aria-hidden="true">{item.external ? '↗' : '→'}</span>
-                          {item.external && <span id={`${group.id}-external-${itemIndex}`} class="sr-only" data-i18n-id="(tab baru)" data-i18n-en="(new tab)">(tab baru)</span>}
-                        </a>
-                        <span class="portfolio-domain">{item.external ? new URL(item.link).hostname.replace(/^www\./, '') : 'yahyanursidik.my.id'}</span>
-                      </>
-                    ) : (
-                      <span class="inline-flex rounded-full border border-[var(--color-rule-inverse)] px-4 py-2 text-sm font-semibold text-[var(--color-accent-soft)]" data-i18n-id={item.action} data-i18n-en={item.actionEn}>{item.action}</span>
-                    )}
+                      <a class="button" href={item.link} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener noreferrer' : undefined}>
+                        <span data-i18n-id={item.action} data-i18n-en={item.actionEn}>{item.action}</span>
+                        {newTab && <Icon name="external" size={18} />}
+                      </a>
+                    ) : !book && <span data-i18n-id={item.action} data-i18n-en={item.actionEn}>{item.action}</span>}
+                    {image && <a href={image} class="text-link" data-full-image target="_blank" rel="noopener noreferrer">
+                      <span data-i18n-id={book ? 'Lihat sampul lengkap' : 'Perbesar tampilan'} data-i18n-en={book ? 'View full cover' : 'Enlarge preview'}>{book ? 'Lihat sampul lengkap' : 'Perbesar tampilan'}</span>
+                      <Icon name="external" size={17} />
+                    </a>}
                   </div>
-                </article>
-              ))}
-            </Carousel>
-          </section>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section id="tulisan" class="shell py-24 lg:py-32">
-    <div class="grid gap-12 lg:grid-cols-[.85fr_1.15fr]">
-      <div>
-        <p class="section-label" data-i18n-id="Tulisan & kontribusi" data-i18n-en="Writing & contributions">Tulisan & kontribusi</p>
-        <h2 class="section-title" data-i18n-id="Menulis untuk memperpanjang percakapan." data-i18n-en="Writing to extend the conversation.">Menulis untuk memperpanjang percakapan.</h2>
-        <p class="section-copy" data-i18n-id="Sebagian tulisan pernah hadir di kolom blog lembaga dan ruang kolaboratif. Arsip nama lembaga beserta tautan artikelnya sedang disusun agar setiap rujukan dapat ditampilkan dengan tepat." data-i18n-en="Some writing has appeared in institutional blogs and collaborative spaces. The archive of names and article links is being organized so every reference can be displayed properly.">Sebagian tulisan pernah hadir di kolom blog lembaga dan ruang kolaboratif. Arsip nama lembaga beserta tautan artikelnya sedang disusun agar setiap rujukan dapat ditampilkan dengan tepat.</p>
-        <a class="text-link mt-6" href="https://www.linkedin.com/in/yahya-nursidik-499aa653/" target="_blank" rel="noreferrer" data-i18n-id="Ikuti catatan terbaru" data-i18n-en="Follow recent notes">Ikuti catatan terbaru</a>
-      </div>
-      <div class="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)]">
-        {writingAreas.map((item, index) => (
-          <article class="grid gap-3 py-7 sm:grid-cols-[3rem_1fr] sm:gap-5">
-            <span class="font-headline text-2xl text-[var(--color-accent)]">0{index + 1}</span>
-            <div>
-              <h3 class="text-2xl" data-i18n-id={item.title} data-i18n-en={item.titleEn}>{item.title}</h3>
-              <p class="mt-2 text-sm leading-6 text-[var(--color-muted)]" data-i18n-id={item.copy} data-i18n-en={item.copyEn}>{item.copy}</p>
-            </div>
+                </div>
+              </div>
+            </dialog>
           </article>
+        );
+      })}
+    </Carousel>
+  </section>
+
+  <section id="tulisan" aria-labelledby="writing-title">
+    <div class="shell writing">
+      <div>
+        <h2 id="writing-title" data-i18n-id="Catatan pendidikan" data-i18n-en="Education notes">Catatan pendidikan</h2>
+        <p data-i18n-id="Di Instagram, saya menulis tentang keseharian anak di rumah dan cara guru mengelola kelas." data-i18n-en="On Instagram I write about children’s routines at home and how teachers manage their classrooms.">Di Instagram, saya menulis tentang keseharian anak di rumah dan cara guru mengelola kelas.</p>
+        <a href="https://www.instagram.com/yahyanursidik/" class="text-link" target="_blank" rel="noopener noreferrer">
+          <span data-i18n-id="Baca di Instagram" data-i18n-en="Read on Instagram">Baca di Instagram</span>
+          <Icon name="external" size={19} />
+        </a>
+      </div>
+      <div class="posts">
+        {writing.map(post => (
+          <figure>
+            <img src={`/images/instagram/${post.image}.webp`} width="640" height="795" loading="lazy" alt={post.title} data-alt-id={post.title} data-alt-en={post.titleEn} />
+          </figure>
         ))}
       </div>
     </div>
   </section>
 
-  <section id="kegiatan" aria-labelledby="kegiatan-title" class="border-y border-[var(--color-rule)] bg-[var(--color-paper-2)] py-20 lg:py-24">
-    <div class="shell">
-      <div>
-        <p class="section-label" data-i18n-id="Ruang belajar yang sedang berjalan." data-i18n-en="Learning spaces currently running.">Ruang belajar yang sedang berjalan.</p>
-        <h2 id="kegiatan-title" class="section-title" data-i18n-id="Kelas & kegiatan" data-i18n-en="Classes & programs">Kelas & kegiatan</h2>
+  <section id="kegiatan" aria-labelledby="kegiatan-title" class="shell programs">
+    <h2 id="kegiatan-title" data-i18n-id="Kelas & kegiatan" data-i18n-en="Classes & programs">Kelas & kegiatan</h2>
+    {orderedJadwal.length ? (
+      <div class="schedule">
+        {orderedJadwal.map(({entry}) => (
+          <details name="classes">
+            <summary>
+              <span data-i18n-id={entry.title} data-i18n-en={scheduleEn(entry.title, 'title')} data-i18n-ar={entry.titleAr}>{entry.title}</span>
+              <span class="format" data-i18n-id={entry.format} data-i18n-en={scheduleEn(entry.format, 'format')} data-i18n-ar={entry.formatAr}>{entry.format}</span>
+            </summary>
+            <div>
+              <p data-i18n-id={entry.description} data-i18n-en={scheduleEn(entry.description, 'description')} data-i18n-ar={entry.descriptionAr}>{entry.description}</p>
+              {entry.status && <p class="status" data-i18n-id={entry.status} data-i18n-en={scheduleEn(entry.status, 'status')} data-i18n-ar={entry.statusAr}>{entry.status}</p>}
+              <a class="text-link" href={entry.link || '#kontak'} target={entry.link ? '_blank' : undefined} rel="noopener noreferrer">
+                {entry.link ? <span data-i18n-id="Lihat informasi kelas" data-i18n-en="View class information">Lihat informasi kelas</span>
+                  : <span data-i18n-id="Tanyakan jadwal kelas" data-i18n-en="Ask about class dates">Tanyakan jadwal kelas</span>}
+                {entry.link && <Icon name="external" size={18} />}
+              </a>
+            </div>
+          </details>
+        ))}
       </div>
-      {orderedJadwal.length > 0 ? (
-        <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {orderedJadwal.map((item) => (
-            <article class="card flex h-full flex-col p-6">
-              <div class="flex flex-wrap items-center justify-between gap-3"><span class="tag" data-i18n-id={item.entry.type} data-i18n-en={scheduleEn(item.entry.type, 'type')}>{item.entry.type}</span><span class="text-xs text-[var(--color-muted-2)]" data-i18n-id={item.entry.format} data-i18n-en={scheduleEn(item.entry.format, 'format')} data-i18n-ar={item.entry.formatAr}>{item.entry.format}</span></div>
-              <h3 class="mt-6 text-2xl leading-tight" data-i18n-id={item.entry.title} data-i18n-en={scheduleEn(item.entry.title, 'title')} data-i18n-ar={item.entry.titleAr}>{item.entry.title}</h3>
-              {item.entry.description && <p class="mt-3 flex-1 text-sm leading-6 text-[var(--color-muted)]" data-i18n-id={item.entry.description} data-i18n-en={scheduleEn(item.entry.description, 'description')} data-i18n-ar={item.entry.descriptionAr}>{item.entry.description}</p>}
-              <p class="mt-6 border-t border-[var(--color-rule)] pt-4 text-xs font-semibold text-[var(--color-muted)]" data-i18n-id={item.entry.status} data-i18n-en={scheduleEn(item.entry.status, 'status')} data-i18n-ar={item.entry.statusAr}>{item.entry.status}</p>
-              {item.entry.link && <a class="button button-small mt-5 w-full" href={item.entry.link} target="_blank" rel="noreferrer" data-i18n-id="Lihat informasi" data-i18n-en="View information">Lihat informasi</a>}
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div class="card mt-10 flex flex-col justify-between gap-6 p-7 sm:flex-row sm:items-center">
-          <div><h3 class="text-2xl" data-i18n-id="Belum ada jadwal publik saat ini." data-i18n-en="No public schedule is available right now.">Belum ada jadwal publik saat ini.</h3><p class="mt-2 text-sm text-[var(--color-muted)]" data-i18n-id="Informasi kelas atau seminar berikutnya akan ditampilkan di bagian ini." data-i18n-en="Information about upcoming classes or seminars will appear in this section.">Informasi kelas atau seminar berikutnya akan ditampilkan di bagian ini.</p></div>
-          <a class="button button-secondary shrink-0" href="#kontak" data-i18n-id="Tanyakan kegiatan" data-i18n-en="Ask about programs">Tanyakan kegiatan</a>
-        </div>
-      )}
-    </div>
+    ) : <p data-i18n-id="Belum ada jadwal publik saat ini." data-i18n-en="No public schedule is available right now.">Belum ada jadwal publik saat ini.</p>}
   </section>
 
-  <section id="tentang" class="shell py-24 lg:py-32">
-    <div class="grid gap-12 lg:grid-cols-[.65fr_1.35fr]">
-      <div>
-        <p class="section-label" data-i18n-id="Tentang" data-i18n-en="About">Tentang</p>
-        <p class="mt-5 font-headline text-4xl leading-tight" data-i18n-id="Bekerja di antara pendidikan, teknologi, dan pengembangan lembaga." data-i18n-en="Working across education, technology, and institutional development.">Bekerja di antara pendidikan, teknologi, dan pengembangan lembaga.</p>
-      </div>
-      <div class="space-y-6 text-base leading-8 text-[var(--color-muted)] sm:text-lg">
-        <p data-i18n-id="Perjalanan saya bermula dari teknologi pendidikan dan teknologi informasi, lalu bertumbuh melalui peran sebagai pengajar, pengembang sistem dan media belajar, serta pendamping sejumlah program pendidikan." data-i18n-en="My journey began in educational technology and information technology, then grew through roles as a teacher, system and learning media developer, and companion for several education programs.">Perjalanan saya bermula dari teknologi pendidikan dan teknologi informasi, lalu bertumbuh melalui peran sebagai pengajar, pengembang sistem dan media belajar, serta pendamping sejumlah program pendidikan.</p>
-        <p data-i18n-id="Belakangan, perhatian banyak tertuju pada pendidikan Islam, pembelajaran Al-Qur'an, pendidikan anak, penguatan guru dan orang tua, serta perancangan sistem digital yang lebih sederhana, terarah, dan mudah digunakan." data-i18n-en="Recently, much of my attention has been directed toward Islamic education, Qur'an learning, children's education, strengthening teachers and parents, and designing simpler, more focused, easier-to-use digital systems.">Belakangan, perhatian banyak tertuju pada pendidikan Islam, pembelajaran Al-Qur'an, pendidikan anak, penguatan guru dan orang tua, serta perancangan sistem digital yang lebih sederhana, terarah, dan mudah digunakan.</p>
-        <blockquote class="border-l-2 border-[var(--color-accent)] pl-6 font-headline text-2xl leading-relaxed text-[var(--color-forest)]" data-i18n-id="Yang dibagikan di sini adalah catatan dari proses, terbuka untuk diperbaiki, diperkaya, dan dipelajari kembali." data-i18n-en="What is shared here is a record of process, open to be improved, enriched, and relearned.">Yang dibagikan di sini adalah catatan dari proses, terbuka untuk diperbaiki, diperkaya, dan dipelajari kembali.</blockquote>
-      </div>
+  <section id="tentang" aria-labelledby="about-title" class="shell about">
+    <h2 id="about-title" data-i18n-id="Tentang saya" data-i18n-en="About me">Tentang saya</h2>
+    <div>
+      <p data-i18n-id="Sebagai praktisi dan konsultan pendidikan, saya mendampingi sekolah dalam pengembangan kurikulum dan desain pembelajaran. Saya juga berfokus pada kepemimpinan pendidikan dan pengembangan guru."
+        data-i18n-en="As an educator and consultant, I help schools develop curricula and design learning experiences. I also focus on educational leadership and teacher development.">Sebagai praktisi dan konsultan pendidikan, saya mendampingi sekolah dalam pengembangan kurikulum dan desain pembelajaran. Saya juga berfokus pada kepemimpinan pendidikan dan pengembangan guru.</p>
+      <p data-i18n-id="Saya menekuni pendidikan keluarga dan inovasi teknologi pendidikan. Di Ayah Bercerita, saya berbagi cerita dan ide kegiatan untuk orang tua dan anak."
+        data-i18n-en="My work also covers family education and innovation in educational technology. Through Ayah Bercerita, I share stories and activities for parents and children to try together.">Saya menekuni pendidikan keluarga dan inovasi teknologi pendidikan. Di Ayah Bercerita, saya berbagi cerita dan ide kegiatan untuk orang tua dan anak.</p>
+      <a class="text-link" href="/hijaiyah" hreflang="id" data-i18n-id="Latihan huruf di Hijaiyah Play" data-i18n-en="Practice Arabic letters in Hijaiyah Play (Indonesian)">Latihan huruf di Hijaiyah Play</a>
     </div>
+    <CurrentWork />
   </section>
+</Layout>
 
-  <section id="kontak" class="shell pb-24 lg:pb-32">
-    <div class="relative overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-accent-soft)] p-8 sm:p-12 lg:p-16">
-      <div class="relative max-w-2xl">
-        <p class="text-xs font-bold text-[var(--color-accent-dark)]" data-i18n-id="Mari bertukar pikiran" data-i18n-en="Let's exchange ideas">Mari bertukar pikiran</p>
-        <h2 class="mt-4 min-w-0 font-headline text-[clamp(2.5rem,6vw,4.5rem)] leading-[.98]" data-i18n-id="Ada gagasan yang ingin dibicarakan?" data-i18n-en="Have an idea to discuss?">Ada gagasan yang ingin dibicarakan?</h2>
-        <p class="mt-5 max-w-xl leading-7 text-[var(--color-accent-dark)]" data-i18n-id="Silakan menyapa untuk diskusi, kolaborasi pendidikan, pengembangan sistem pembelajaran, atau sekadar bertukar catatan." data-i18n-en="Feel free to reach out for discussion, education collaboration, learning system development, or simply exchanging notes.">Silakan menyapa untuk diskusi, kolaborasi pendidikan, pengembangan sistem pembelajaran, atau sekadar bertukar catatan.</p>
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a class="button" href="https://www.instagram.com/yahyanursidik/" target="_blank" rel="noreferrer" data-i18n-id="Hubungi lewat Instagram" data-i18n-en="Contact via Instagram">Hubungi lewat Instagram</a>
-          <a class="button button-secondary !border-[var(--color-accent-dark)]" href="https://www.linkedin.com/in/yahya-nursidik-499aa653/" target="_blank" rel="noreferrer" data-i18n-id="Terhubung di LinkedIn" data-i18n-en="Connect on LinkedIn">Terhubung di LinkedIn</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <script>
-    import { isLanguage, portfolioCount as formatPortfolioCount, translate } from '../i18n';
-
-    document.querySelectorAll<HTMLImageElement>('[data-book-cover]').forEach((image) => {
+<script>
+    document.querySelectorAll<HTMLImageElement>('[data-book-cover], [data-portfolio-preview], [data-original]').forEach((image) => {
       const showFallback = () => {
         const fallback = image.nextElementSibling;
         if (!(fallback instanceof HTMLElement) || !fallback.hasAttribute('data-book-cover-fallback')) return;
@@ -904,330 +780,27 @@ const writingAreas = [
         fallback.hidden = false;
       };
       image.addEventListener('error', showFallback, { once: true });
-      if (image.complete && image.naturalWidth === 0) showFallback();
+      if (image.complete && image.naturalWidth === 0 && !image.dataset?.original) showFallback();
     });
 
-    const filterButtons = document.querySelectorAll('[data-portfolio-filter]');
-    const portfolioGroups = document.querySelectorAll('[data-portfolio-group]');
-    const portfolioCount = document.querySelector('[data-portfolio-count]');
-    const portfolioPreviewImages = document.querySelectorAll<HTMLImageElement>('[data-portfolio-preview]');
-    const portfolioShortcuts = document.querySelectorAll<HTMLAnchorElement>('[data-portfolio-shortcut]');
-    let activePortfolioFilter = 'all';
-
-    const updatePortfolioCount = (count: number, total: number) => {
-      if (!(portfolioCount instanceof HTMLElement)) return;
-      const language = document.documentElement.lang;
-      portfolioCount.textContent = formatPortfolioCount(count, total, isLanguage(language) ? language : 'id');
-    };
-
-    const updatePortfolioPreviewAlt = () => {
-      const language = document.documentElement.lang;
-      portfolioPreviewImages.forEach((image) => {
-        image.alt = translate(image.dataset.altId || '', image.dataset.altEn || '', isLanguage(language) ? language : 'id');
-      });
-    };
-
-    const setPortfolioFilter = (filter: string | undefined) => {
-      activePortfolioFilter = filter || 'all';
-      let visibleCount = 0;
-      let totalCount = 0;
-
-      portfolioGroups.forEach((group) => {
-        if (!(group instanceof HTMLElement)) return;
-        const visible = activePortfolioFilter === 'all' || group.dataset.portfolioGroup === activePortfolioFilter;
-        group.hidden = !visible;
-        if (visible) {
-          visibleCount += group.querySelectorAll<HTMLElement>('[data-portfolio-item]:not([hidden])').length;
-          totalCount += group.querySelectorAll<HTMLElement>('[data-portfolio-item]').length;
-        }
-      });
-
-      filterButtons.forEach((button) => {
-        if (!(button instanceof HTMLButtonElement)) return;
-        button.setAttribute('aria-pressed', String(button.dataset.portfolioFilter === activePortfolioFilter));
-      });
-
-      updatePortfolioCount(visibleCount, totalCount);
-    };
-
-    const syncPortfolioHash = () => {
-      const target = document.getElementById(window.location.hash.slice(1));
-      if (target instanceof HTMLElement && target.dataset.portfolioGroup) {
-        setPortfolioFilter(target.dataset.portfolioGroup);
-        target.scrollIntoView({ block: 'start', behavior: 'instant' });
-      } else if (target?.id === 'sistem') {
-        setPortfolioFilter('all');
-      }
-    };
-
-    portfolioShortcuts.forEach((link) => {
-      link.addEventListener('click', (event) => {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        // Reveal the target before the browser follows its anchor, even if the hash is unchanged.
-        setPortfolioFilter(link.dataset.portfolioShortcut);
-      });
-    });
-    window.addEventListener('hashchange', syncPortfolioHash);
-
-    filterButtons.forEach((button) => {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.work-open')) {
+      const dialog = button.nextElementSibling as HTMLDialogElement;
+      const original = dialog.querySelector<HTMLImageElement>('[data-original]');
+      original?.addEventListener('error', () => {
+        dialog.querySelector('[data-full-image]')?.setAttribute('hidden', '');
+        dialog.querySelector('.detail-art')?.classList.add('load-error');
+      }, { once: true });
+      original?.addEventListener('load', () => dialog.querySelector('.detail-art')?.classList.add('loaded'));
       button.addEventListener('click', () => {
-        if (!(button instanceof HTMLButtonElement)) return;
-        setPortfolioFilter(button.dataset.portfolioFilter);
+        if (original?.dataset.original && !original.src) original.src = original.dataset.original;
+        dialog.showModal();
+        dialog.scrollTop = 0;
       });
-    });
-
-    window.addEventListener('site-language-change', () => {
-      updatePortfolioPreviewAlt();
-      setPortfolioFilter(activePortfolioFilter);
-    });
-    updatePortfolioPreviewAlt();
-    setPortfolioFilter('all');
-    syncPortfolioHash();
-
-  </script>
-
-  <style>
-    /* Hallmark · macrostructure: Ecosystem Index · tone: warm editorial · anchor hue: forest
-     * variation: ambient video hero + progressive portfolio index · pre-emit critique: P5 H5 E5 S5 R5 V4
-     * contrast: pass (40-41) · responsive: pass (34, 49-57)
-     */
-    .hero {
-      background: var(--color-forest-deep);
-      isolation: isolate;
+      dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+      });
     }
-    .hero-video,
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      height: 100%;
-      width: 100%;
-    }
-    .hero-video {
-      object-fit: cover;
-      object-position: center;
-      z-index: -2;
-    }
-    .hero-overlay {
-      z-index: -1;
-      background: linear-gradient(105deg, color-mix(in oklch, var(--color-forest-deep) 92%, transparent), color-mix(in oklch, var(--color-forest) 70%, transparent));
-    }
-    .hero-content { z-index: 0; }
-    .hero-intro { text-shadow: 0 2px 18px var(--color-shadow); }
-    .hero-button { background: var(--color-accent); color: var(--color-forest-deep); }
-    .hero-button:hover { background: var(--color-accent-soft); }
-    .hero-button-secondary { border-color: var(--color-rule-inverse); color: var(--color-inverse); }
-    .hero-button-secondary:hover { background: var(--color-surface-inverse-hover); }
-    .hero-map { background: color-mix(in oklch, var(--color-surface-solid) 92%, transparent); }
-    .portfolio-filter {
-      scroll-margin-top: 9rem;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: space-between;
-      gap: var(--space-lg);
-      border-block: var(--rule-hair) solid var(--color-rule-inverse);
-      padding-block: var(--space-md);
-    }
-    .portfolio-filter-copy {
-      display: grid;
-      gap: var(--space-2xs);
-      color: var(--color-inverse);
-      font-size: .75rem;
-      font-weight: 700;
-    }
-    .portfolio-count { color: var(--color-inverse-muted); font-weight: 500; }
-    .portfolio-filter-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-xs);
-      min-width: 0;
-      padding-block: var(--space-2xs);
-      scrollbar-width: none;
-    }
-    .portfolio-filter-options::-webkit-scrollbar { display: none; }
-    .portfolio-filter-options button {
-      display: inline-flex;
-      flex: 0 0 auto;
-      min-height: 44px;
-      align-items: center;
-      border: var(--rule-hair) solid var(--color-rule-inverse);
-      border-radius: var(--radius-pill);
-      color: var(--color-inverse-muted);
-      padding-inline: var(--space-md);
-      font-size: .8rem;
-      font-weight: 700;
-      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
-      white-space: nowrap;
-    }
-    .portfolio-filter-options button:hover,
-    .portfolio-filter-options button[aria-pressed="true"] {
-      background: var(--color-accent-pale);
-      color: var(--color-forest);
-    }
-    .portfolio-filter-options button:active { transform: translateY(1px); }
-    [data-portfolio-group][hidden] { display: none; }
-    .portfolio-card {
-      position: relative;
-      overflow: hidden;
-      border: var(--rule-hair) solid var(--color-rule-inverse);
-      border-radius: var(--radius-md);
-      background: var(--color-forest-deep);
-      transition: background-color var(--dur-short) var(--ease-out);
-    }
-    .portfolio-card h4 { overflow-wrap: anywhere; }
-    .portfolio-card:hover, .portfolio-card:focus-within { background: var(--color-surface-inverse-hover); }
-    .portfolio-card:has(a:focus-visible), .portfolio-filter-options button:focus-visible {
-      outline: 2px solid var(--color-accent-soft);
-      outline-offset: 4px;
-    }
-    .portfolio-card-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; justify-content: space-between; }
-    .portfolio-domain { min-width: 0; color: var(--color-inverse-muted); font-size: .75rem; overflow-wrap: anywhere; }
-    .portfolio-card-link {
-      width: fit-content;
-      border-bottom: var(--rule-hair) solid var(--color-rule-inverse);
-      padding-bottom: var(--space-2xs);
-      white-space: nowrap;
-    }
-    .portfolio-card-link::after { content: ''; position: absolute; inset: 0; }
-    .portfolio-card-link > span[aria-hidden] {
-      transition: transform var(--dur-short) var(--ease-out);
-    }
-    .portfolio-card:hover .portfolio-card-link > span[aria-hidden] { transform: translate(2px, -2px); }
-    .portfolio-preview {
-      aspect-ratio: 25 / 12;
-      background: var(--color-surface-inverse);
-    }
-    .portfolio-preview img {
-      height: 100%;
-      width: 100%;
-      object-fit: contain;
-      object-position: center;
-    }
-    .portfolio-placeholder {
-      display: grid;
-      height: 100%;
-      place-items: center;
-      background: radial-gradient(ellipse at center, var(--color-surface-inverse-hover), transparent);
-      color: var(--color-accent-pale);
-    }
-    .portfolio-placeholder span { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 5rem); }
-    .book-cover-frame {
-      display: grid;
-      grid-template-rows: minmax(0, 1fr);
-      aspect-ratio: 3 / 4;
-      place-items: center;
-      overflow: hidden;
-      background: var(--color-paper-2);
-      padding: .85rem;
-    }
-    .book-cover-image {
-      height: 100%;
-      width: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 16px 22px var(--color-shadow));
-      transition: transform var(--dur-long) var(--ease-out);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .group:hover .book-cover-image { transform: scale(1.02); }
-    }
-    .map-card { background: linear-gradient(145deg, var(--color-surface-solid), var(--color-paper-2)); }
-    .map-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(color-mix(in oklch, var(--color-forest) 6%, transparent) 1px, transparent 1px),
-        linear-gradient(90deg, color-mix(in oklch, var(--color-forest) 6%, transparent) 1px, transparent 1px);
-      background-size: 36px 36px;
-      pointer-events: none;
-    }
-    .map-menu { min-height: auto; }
-    .map-route { position: absolute; inset: 0 auto 0 1.1rem; display: none; width: 7.5rem; height: 100%; overflow: visible; }
-    .map-route-shadow,
-    .map-route-line { fill: none; stroke-linecap: round; stroke-width: 7; }
-    .map-route-shadow { stroke: var(--color-accent-soft); }
-    .map-route-line {
-      stroke: var(--color-forest-hover);
-      stroke-dasharray: 18 14;
-      animation: route-drift 1.8s linear infinite;
-    }
-    .map-traveler {
-      fill: var(--color-accent);
-      filter: drop-shadow(0 4px 8px var(--color-shadow));
-    }
-    .map-stops { position: relative; z-index: 1; display: grid; gap: 1rem; list-style: none; padding: .25rem 0; }
-    .map-stops li { animation: map-stop-in var(--dur-long) var(--ease-out) both; animation-delay: calc(var(--stop-index, 0) * .11s); }
-    .map-stops li:nth-child(1) { --stop-index: 1; }
-    .map-stops li:nth-child(2) { --stop-index: 2; }
-    .map-stops li:nth-child(3) { --stop-index: 3; }
-    .map-stops li:nth-child(4) { --stop-index: 4; }
-    .map-stops li:nth-child(5) { --stop-index: 5; }
-    .map-stops li:nth-child(6) { --stop-index: 6; }
-    .map-link {
-      display: grid;
-      grid-template-columns: 2.9rem minmax(0, 1fr) auto;
-      align-items: center;
-      gap: .85rem;
-      min-height: 74px;
-      border: var(--rule-hair) solid var(--color-rule-strong);
-      border-radius: var(--radius-md);
-      background: var(--color-surface-solid);
-      padding: .85rem 1rem .85rem .8rem;
-      transition: background-color var(--dur-short) var(--ease-out);
-    }
-    .map-link:hover {
-      background: var(--color-accent-pale);
-    }
-    .hero-map .map-link { min-height: 64px; }
-    .map-pin {
-      position: relative;
-      display: grid;
-      height: 2.9rem;
-      width: 2.9rem;
-      place-items: center;
-      border-radius: var(--radius-pill) var(--radius-pill) var(--radius-pill) var(--radius-md);
-      background: var(--color-forest);
-      color: var(--color-inverse);
-      font-family: var(--font-display);
-      font-weight: 700;
-      transform: rotate(-45deg);
-      box-shadow: inset 0 0 0 4px color-mix(in oklch, var(--color-accent-soft) 40%, transparent);
-    }
-    .map-pin::before {
-      content: '';
-      position: absolute;
-      inset: .72rem;
-      border-radius: var(--radius-pill);
-      border: var(--rule-hair) solid color-mix(in oklch, var(--color-inverse) 45%, transparent);
-    }
-    .map-pin b {
-      position: relative;
-      z-index: 1;
-      font-size: 1.05rem;
-      transform: rotate(45deg);
-    }
-    .map-link strong { min-width: 0; color: var(--color-forest); font-size: .98rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
-    .map-link i { color: var(--color-accent); font-style: normal; transition: transform var(--dur-short) var(--ease-out); }
-    .map-link:hover i { transform: translateX(4px); }
-    @keyframes route-drift {
-      to { stroke-dashoffset: -32; }
-    }
-    @keyframes map-stop-in {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @media (min-width: 40rem) {
-      .portfolio-filter { flex-direction: row; align-items: flex-end; }
-      .map-menu { min-height: 390px; }
-      .map-route { display: block; }
-      .map-stops li:nth-child(2) { padding-inline-start: 2.6rem; }
-      .map-stops li:nth-child(3) { padding-inline-start: .6rem; }
-      .map-stops li:nth-child(4) { padding-inline-start: 2rem; }
-      .map-link { grid-template-columns: 3.2rem minmax(0, 1fr) auto; min-height: 82px; }
-      .map-pin { height: 3.2rem; width: 3.2rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .hero-video { display: none; }
-      .map-traveler { display: none; }
-    }
-  </style>
-</Layout>
+</script>

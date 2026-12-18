@@ -1,33 +1,12 @@
-import React from 'react';
-
-interface Props {
-    current: number;
-    total: number;
-}
-
-export default function ProgressDots({ current, total }: Props) {
-    return (
-        <div className="flex flex-col items-center">
-            <div className="text-sm font-bold text-[#0F4C5C]/60 mb-2">
-                {current} dari {total}
-            </div>
-            <div className="flex gap-1.5 justify-center">
-                {Array.from({ length: total }).map((_, i) => {
-                    const isCompleted = i < current;
-                    const isCurrent = i === current;
-                    
-                    return (
-                        <div 
-                            key={i}
-                            className={`h-2 rounded-full transition-all duration-300 ${
-                                isCompleted ? 'w-4 bg-[#83C5BE]' : 
-                                isCurrent ? 'w-6 bg-[#FFD166]' : 
-                                'w-2 bg-gray-200'
-                            }`}
-                        />
-                    );
-                })}
-            </div>
-        </div>
-    );
+export default function ProgressDots({ current, total }: { current: number; total: number }) {
+    return <div className="question-meter">
+        <span role="status" aria-atomic="true">{current} dari {total}</span>
+        <span className="steps" aria-hidden="true">
+            {Array.from({ length: total }, (_, i) => (
+                <span key={i} data-step={i + 1 === current ? 'now' : i < current ? 'past' : 'later'}
+                    className={i + 1 === current ? 'island-art' : undefined}
+                    data-art={i + 1 === current ? '8' : undefined} />
+            ))}
+        </span>
+    </div>;
 }

@@ -1,61 +1,62 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { readProgress, resumeIndex, suggestedLevel, type Progress } from '../../../lib/progress';
+import type { Island } from '../../../lib/hijaiyah';
+import PlayIcon from '../PlayIcon';
 
-interface Progress {
-    levels: string[];
-    letters: string[];
-}
+type Port = Pick<Island, 'id' | 'title' | 'targets' | 'number'>;
 
-export default function ProgressSummary() {
+export default function ProgressSummary({ islands, alphabet }: { islands: Port[]; alphabet: string[] }) {
     const [progress, setProgress] = useState<Progress | null>(null);
-    const [isMounted, setIsMounted] = useState(false);
-
     useEffect(() => {
-        setIsMounted(true);
-        try {
-            const stored = localStorage.getItem('hijaiyah-play-progress');
-            if (stored) {
-                setProgress(JSON.parse(stored));
-            } else {
-                setProgress({ levels: [], letters: [] });
-            }
-        } catch (e) {
-            console.error("Failed to load progress", e);
-            setProgress({ levels: [], letters: [] });
-        }
+        const refresh = () => setProgress(readProgress());
+        refresh();
+        window.addEventListener('pageshow', refresh);
+        window.addEventListener('storage', refresh);
+        return () => {
+            window.removeEventListener('pageshow', refresh);
+            window.removeEventListener('storage', refresh);
+        };
     }, []);
 
-    const resetProgress = () => {
-        if (window.confirm('Apakah Anda yakin ingin menghapus semua progres belajar?')) {
-            localStorage.removeItem('hijaiyah-play-progress');
-            setProgress({ levels: [], letters: [] });
-        }
-    };
-
-    if (!isMounted || !progress) {
-        return <div className="h-40 flex items-center justify-center"><div className="w-8 h-8 border-4 border-[#83C5BE] border-t-transparent rounded-full animate-spin"></div></div>;
-    }
-
-    return (
-        <div className="w-full">
-            <div className="grid grid-cols-2 gap-4 mb-8">
-                <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#83C5BE]/20 text-center">
-                    <div className="text-4xl font-bold text-[#0F4C5C] mb-2">{progress.levels.length}</div>
-                    <div className="text-sm text-[#0F4C5C]/70">Level Selesai</div>
-                </div>
-                <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#83C5BE]/20 text-center">
-                    <div className="text-4xl font-bold text-[#FFD166] mb-2">{progress.letters.length}</div>
-                    <div className="text-sm text-[#0F4C5C]/70">Huruf Dipelajari</div>
-                </div>
+    if (!progress) return <p className="game-loading" role="status">Membuka koleksi…</p>;
+    const complete = islands.filter(({ id }) => progress.levels.includes(id)).length;
+    const trained = alphabet.filter(slug => progress.letters.includes(slug)).length;
+    const id = suggestedLevel(progress, islands.map(item => item.id));
+    const badges = [
+        { label: 'Pulau pertama', earned: complete >= 1 },
+        { label: 'Tiga pulau', earned: complete >= 3 },
+        { label: 'Sepuluh huruf', earned: trained >= 10 },
+        { label: 'Semua pulau', earned: complete > 0 && complete === islands.length },
+    ];
+    return <>
+        <div className="collection-totals">
+            <span className="island-art" data-art="9" aria-hidden="true" />
+            <div>
+                <h2>{complete === islands.length && complete ? 'Semua pulau selesai!' : 'Perjalananku'}</h2>
+                <p>{complete} dari {islands.length} pulau selesai</p>
+                <a href="/hijaiyah/letters?filter=learned" className="play-inline">{trained} dari {alphabet.length} huruf dilatih</a>
             </div>
-
-            <div className="flex justify-center mt-12">
-                <button 
-                    onClick={resetProgress}
-                    className="text-xs text-red-400 hover:text-red-600 border border-transparent hover:border-red-200 px-4 py-2 rounded-full transition-colors"
-                >
-                    Reset Progres Belajar
-                </button>
-            </div>
+            {id && <a className="play-button primary" href={`/hijaiyah/level/${id}`}><PlayIcon name="play" />
+                {progress.attempts.length ? 'Lanjut main' : complete === islands.length ? 'Main lagi' : complete ? 'Lanjut main' : 'Mulai main'}
+            </a>}
         </div>
-    );
+        <div className="stamp-book">
+            {islands.map(island => {
+                const done = progress.levels.includes(island.id);
+                const index = resumeIndex(progress, island.id, island.targets);
+                return <a key={island.id} className="stamp" href={`/hijaiyah/level/${island.id}`} data-earned={done}>
+                    <span className="island-art" data-art={island.number} aria-hidden="true" />
+                    <strong>{island.title}</strong>
+                    <span>{done ? <><PlayIcon name="check" />Selesai</> : index ? `${index} dari ${island.targets.length}` : 'Belum mulai'}</span>
+                </a>;
+            })}
+        </div>
+        <h2>Lencana</h2>
+        <ul className="badges">
+            {badges.map(badge => <li key={badge.label} data-earned={badge.earned}>
+                <PlayIcon name="medal" size={33} />
+                <span><strong>{badge.label}</strong>{badge.earned ? 'Didapat' : 'Belum didapat'}</span>
+            </li>)}
+        </ul>
+    </>;
 }

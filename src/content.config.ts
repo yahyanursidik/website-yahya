@@ -21,15 +21,10 @@ const jadwal = defineCollection({
     loader: glob({ pattern: "**/*.json", base: "src/content/jadwal" }),
 });
 
-const buku = defineCollection({
-    loader: glob({ pattern: "**/*.json", base: "src/content/buku" }),
-});
-
 export const collections = {
     hijaiyahLetters,
     hijaiyahLevels,
     hijaiyah,
     kutipan,
-    jadwal,
-    buku
+    jadwal
 };

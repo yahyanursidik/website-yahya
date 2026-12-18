@@ -23,20 +23,22 @@ test('the two new family books appear first, in the supplied order', () => {
   }
 });
 
-test('all book and portfolio carousels are responsive, user-controlled and keyboard accessible', () => {
+test('the combined book and portfolio catalog supports filters, touch and keyboard navigation', () => {
   const carousel = readFileSync(new URL('../src/components/book-carousel.ts', import.meta.url), 'utf8');
   const component = readFileSync(new URL('../src/components/Carousel.astro', import.meta.url), 'utf8');
-  for (const id of ['family-books-track', 'catalog-books-track', 'education-books-track']) {
-    assert.ok(home.includes(`<Carousel id="${id}"`));
-  }
-  assert.match(home, /<Carousel[^>]+variant="portfolio"/);
-  assert.doesNotMatch(home, /portfolioPageSize|data-portfolio-more/);
+  const styles = readFileSync(new URL('../src/catalog.css', import.meta.url), 'utf8');
+  assert.match(home, /<Carousel id="catalog-track"/);
+  assert.match(home, /\.\.\.childrenBooks, \.\.\.educationBooks/);
+  assert.match(home, /\.\.\.books, \.\.\.cmsBooks, \.\.\.projects/);
+  assert.match(component, /data-filter=\{filter.key\}/);
   assert.match(component, /data-carousel-track role="region"/);
   assert.match(component, /data-carousel-previous aria-controls=\{id\}/);
   assert.match(component, /data-carousel-next aria-controls=\{id\}/);
-  assert.match(component, /scroll-snap-type: x mandatory/);
-  assert.match(component, /@media \(min-width: 64rem\)/);
-  assert.doesNotMatch(carousel, /mobile\.matches/);
+  assert.match(styles, /@media \(max-width: 48rem\)/);
+  assert.match(carousel, /touchstart/);
+  assert.match(carousel, /touchend/);
+  assert.match(carousel, /ArrowRight/);
+  assert.match(carousel, /ArrowLeft/);
   assert.match(carousel, /prefers-reduced-motion/);
   assert.match(carousel, /event\.key === 'Home'/);
   assert.match(carousel, /event\.key === 'End'/);
@@ -49,7 +51,7 @@ test('book covers retain localized alternative text and an initially hidden fall
 });
 
 test('missing covers use a fallback while loaded and lazy covers remain visible', () => {
-  const handler = home.split('    document.querySelectorAll<HTMLImageElement>')[1].split('    const filterButtons')[0];
+  const handler = home.split('    document.querySelectorAll<HTMLImageElement>')[1].split('    for (const button')[0];
   assert.ok(handler);
   const { outputText } = ts.transpileModule(`document.querySelectorAll<HTMLImageElement>${handler}`, {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
