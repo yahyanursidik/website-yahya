@@ -1,0 +1,20 @@
+---
+import HijaiyahLayout from '../../layouts/HijaiyahLayout.astro';
+import PlayIcon from '../../components/hijaiyah/PlayIcon';
+import GameShell from '../../components/hijaiyah/react/GameShell';
+import { getLessons } from '../../lib/lessons';
+export const prerender = true;
+const { letters } = await getLessons();
+const recordings = letters.filter(letter => letter.audio);
+---
+<HijaiyahLayout title="Tebak suara">
+  <div class="play-stage">
+    <div class="stage-heading">
+      <a href="/hijaiyah/levels" class="back-button" aria-label="Kembali ke pilihan pulau"><PlayIcon name="left" /></a>
+      <h1>Tebak suara</h1>
+      <span class="island-art" data-art="8" aria-hidden="true"></span>
+    </div>
+    <GameShell client:load letters={recordings} targets={recordings.map(letter => letter.slug)} />
+    <noscript>Aktifkan JavaScript untuk bermain. <a href="/hijaiyah/letters">Buka kartu huruf</a></noscript>
+  </div>
+</HijaiyahLayout>

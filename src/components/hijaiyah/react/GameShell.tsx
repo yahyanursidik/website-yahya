@@ -1,122 +1,113 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { makePairs, soundSessions, type Letter } from '../../../lib/hijaiyah';
+import { completeLevel, readProgress, resumeIndex, saveAttempt } from '../../../lib/progress';
+import PlayIcon from '../PlayIcon';
 import ProgressDots from './ProgressDots';
-import ListenChooseGame, { type LetterOption } from './ListenChooseGame';
 import FindLetterGame from './FindLetterGame';
-import SimilarLetterGame from './SimilarLetterGame';
-
-export interface GameStep {
-    type: 'listen-choose' | 'find-letter' | 'similar-letter';
-    targetLetter: LetterOption;
-    options: LetterOption[];
-    audioPath: string;
-}
+import ListenChooseGame from './ListenChooseGame';
+import LetterChoices from './SimilarLetterGame';
+import FeedbackBox from './FeedbackBox';
 
 interface Props {
-    levelSlug: string;
-    levelTitle: string;
-    steps: GameStep[];
+    letters: Letter[];
+    targets: string[];
+    island?: { id: string; title: string; number: number };
+    next?: string;
 }
 
-export default function GameShell({ levelSlug, levelTitle, steps }: Props) {
-    const [currentStepIndex, setCurrentStepIndex] = useState(0);
-    const [isFinished, setIsFinished] = useState(false);
-    
-    // Save progress to localStorage when finished
+export default function GameShell({ letters, targets, island, next }: Props) {
+    const [pairs, setPairs] = useState<ReturnType<typeof makePairs>>([]);
+    const [session, setSession] = useState(0);
+    const [index, setIndex] = useState(0);
+    const [selected, setSelected] = useState('');
+    const [storageError, setStorageError] = useState(false);
+    const heading = useRef<HTMLHeadingElement>(null);
+    const container = useRef<HTMLDivElement>(null);
+    const interacted = useRef(false);
+    const playable = targets.length > 0 && new Set(letters.map(letter => letter.glyph)).size > 1;
+
     useEffect(() => {
-        if (isFinished) {
+        if (!playable) return;
+        if (island) setIndex(resumeIndex(readProgress(), island.id, targets));
+        setPairs(makePairs(letters, targets));
+    }, [letters, targets, island, playable]);
+
+    const sessions = island ? [pairs] : soundSessions(pairs);
+    const round = sessions[session] ?? [];
+    const step = round[index];
+    const correct = !!step && selected === step.target.slug;
+    const last = index === round.length - 1;
+
+    useEffect(() => {
+        if (!interacted.current) return;
+        if (selected && !correct) {
+            container.current?.querySelector('.feedback p')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+            return;
+        }
+        const nextButton = container.current?.querySelector<HTMLButtonElement>('[data-next-question]');
+        const focus = nextButton ?? heading.current;
+        if (!focus) return;
+        focus.focus({ preventScroll: true });
+        focus.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }, [index, correct, selected]);
+
+    function answer(slug: string) {
+        if (correct) return;
+        interacted.current = true;
+        setSelected(slug);
+        if (island && slug === step.target.slug) {
             try {
-                const stored = localStorage.getItem('hijaiyah-play-progress');
-                const progress = stored ? JSON.parse(stored) : { levels: [], letters: [] };
-                
-                if (!progress.levels.includes(levelSlug)) {
-                    progress.levels.push(levelSlug);
-                }
-                
-                // Add all letters from this level to completed letters
-                steps.forEach(step => {
-                    if (!progress.letters.includes(step.targetLetter.slug)) {
-                        progress.letters.push(step.targetLetter.slug);
-                    }
-                });
-                
-                localStorage.setItem('hijaiyah-play-progress', JSON.stringify(progress));
-            } catch (e) {
-                console.error("Failed to save progress", e);
-            }
+                if (last) completeLevel(island.id, targets);
+                else saveAttempt(island.id, targets.slice(0, index + 1));
+                setStorageError(false);
+            } catch { setStorageError(true); }
         }
-    }, [isFinished, levelSlug, steps]);
-
-    const handleSuccess = () => {
-        if (currentStepIndex < steps.length - 1) {
-            setCurrentStepIndex(prev => prev + 1);
-        } else {
-            setIsFinished(true);
-        }
-    };
-
-    if (steps.length === 0) {
-        return <div className="text-center p-8 text-gray-500">Belum ada huruf di level ini.</div>;
     }
 
-    if (isFinished) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] animate-in zoom-in duration-500">
-                <div className="w-32 h-32 bg-[#FFD166] rounded-full flex items-center justify-center text-5xl mb-6 shadow-lg border-4 border-white">
-                    ⭐
-                </div>
-                <h2 className="text-3xl font-bold text-[#0F4C5C] mb-2 text-center">
-                    Alhamdulillah!
-                </h2>
-                <p className="text-[#0F4C5C]/80 mb-8 text-center max-w-sm">
-                    Kamu berhasil menyelesaikan level "{levelTitle}". Hebat sekali!
-                </p>
-                <div className="flex gap-4">
-                    <a href="/hijaiyah/levels" className="px-6 py-3 bg-[#E3F0E5] text-[#0F4C5C] font-bold rounded-full hover:bg-[#83C5BE] hover:text-white transition-colors">
-                        Pilih Level Lain
-                    </a>
-                </div>
-            </div>
-        );
+    function advance() {
+        if (!correct) return;
+        setSelected('');
+        setIndex(index + 1);
     }
 
-    const currentStep = steps[currentStepIndex];
+    function replay() {
+        setPairs(makePairs(letters, targets));
+        setIndex(0);
+        setSelected('');
+    }
 
-    return (
-        <div className="w-full">
-            <div className="mb-8">
-                <ProgressDots current={currentStepIndex + 1} total={steps.length} />
+    if (!playable) return <div className="empty-game"><p>Huruf untuk bermain belum lengkap.</p>
+        <a href="/hijaiyah/letters" className="play-inline">Buka kartu huruf</a></div>;
+    if (!round.length) return <p role="status" className="game-loading">Menyiapkan huruf…</p>;
+    const warning = storageError && <p role="alert">Progres belum bisa disimpan di perangkat ini. Kamu tetap bisa main.</p>;
+
+    return <div ref={container} className="game" data-game={island ? 'match' : 'listen'}>
+        {!step ? <div className="arrival">
+            <span aria-hidden="true" className="island-art" data-art={island?.number ?? 9} />
+            <h2 ref={heading} tabIndex={-1}>{island ? 'Kita sampai!' : 'Berhasil!'}</h2>
+            <p>{island ? island.title + ' selesai. ' : `Sesi ${session + 1} dari ${sessions.length} selesai. `}
+                Kamu sudah mencocokkan {round.length} huruf.</p>
+            <div className="collected" dir="rtl" lang="ar">{round.map(pair => pair.target.glyph).join(' ')}</div>
+            {warning}
+            <div className="finish-actions">
+                {session + 1 < sessions.length ?
+                    <button type="button" className="play-button primary" onClick={() => {
+                        setSession(session + 1);
+                        setIndex(0);
+                    }}>Sesi berikutnya <PlayIcon name="right" /></button>
+                    : next ? <a href={`/hijaiyah/level/${next}`} className="play-button primary">Pulau berikutnya <PlayIcon name="right" /></a>
+                        : <a href={island ? '/hijaiyah/progress' : '/hijaiyah/levels'} className="play-button primary">{island ? 'Lihat progres' : 'Pilih pulau'} <PlayIcon name="right" /></a>}
+                <button type="button" className="play-button secondary" onClick={replay}><PlayIcon name="again" />{island ? 'Main lagi' : 'Ulangi sesi'}</button>
             </div>
-
-            <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-[#83C5BE]/20 min-h-[400px] flex items-center justify-center overflow-hidden">
-                {currentStep.type === 'listen-choose' && (
-                    <ListenChooseGame 
-                        key={currentStepIndex}
-                        targetLetter={currentStep.targetLetter} 
-                        options={currentStep.options} 
-                        audioPath={currentStep.audioPath}
-                        onSuccess={handleSuccess} 
-                    />
-                )}
-                
-                {currentStep.type === 'find-letter' && (
-                    <FindLetterGame 
-                        key={currentStepIndex}
-                        targetLetter={currentStep.targetLetter} 
-                        options={currentStep.options} 
-                        onSuccess={handleSuccess} 
-                    />
-                )}
-
-                {currentStep.type === 'similar-letter' && (
-                    <SimilarLetterGame 
-                        key={currentStepIndex}
-                        targetLetter={currentStep.targetLetter} 
-                        options={currentStep.options} 
-                        audioPath={currentStep.audioPath}
-                        onSuccess={handleSuccess} 
-                    />
-                )}
-            </div>
-        </div>
-    );
+            <a href="/hijaiyah" className="play-inline">Kembali ke beranda</a>
+        </div> : <>
+            <ProgressDots current={index + 1} total={round.length} />
+            <h2 ref={heading} tabIndex={-1}>{island ? 'Mana yang sama?' : 'Dengar, lalu pilih.'}</h2>
+            {island ? <FindLetterGame key={index} letter={step.target} /> :
+                <ListenChooseGame key={index} letter={step.target} show={!!selected} />}
+            <LetterChoices options={step.options} selected={selected} target={step.target.slug} onAnswer={answer} />
+            <FeedbackBox target={step.target} selected={selected} last={last} onNext={advance} />
+            {warning}
+        </>}
+    </div>;
 }

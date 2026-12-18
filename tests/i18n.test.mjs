@@ -22,6 +22,10 @@ const { arabic } = loadModule('../src/i18n/ar.ts');
 const { isLanguage, translate, portfolioCount, metadata } = loadModule('../src/i18n/index.ts', { './ar': { arabic } });
 const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
 const layout = readFileSync(new URL('../src/layouts/Layout.astro', import.meta.url), 'utf8');
+const hero = readFileSync(new URL('../src/components/Hero.astro', import.meta.url), 'utf8');
+const catalog = readFileSync(new URL('../src/components/Carousel.astro', import.meta.url), 'utf8');
+const settings = ['DisplayButton', 'DisplaySettings', 'CurrentWork']
+  .map(name => readFileSync(new URL(`../src/components/${name}.astro`, import.meta.url), 'utf8')).join('');
 
 test('accepts only supported language codes', () => {
   for (const language of ['id', 'en', 'ar']) assert.equal(isLanguage(language), true);
@@ -37,9 +41,12 @@ test('translations, CMS overrides, and safe fallbacks', () => {
 });
 
 test('every literal UI string has an Arabic translation', () => {
-  for (const match of (home + layout).matchAll(/data-i18n-en="([^"]+)"/g)) {
+  for (const match of (home + layout + hero + catalog + settings).matchAll(/data-(?:i18n|alt)-en="([^"]+)"/g)) {
     if (match[1] === 'Yahya Nursidik') continue; // Explicit data-i18n-ar override.
     assert.ok(arabic[match[1]], `Missing Arabic UI copy: ${match[1]}`);
+  }
+  for (const match of settings.matchAll(/\ben: '([^']+)'/g)) {
+    assert.ok(arabic[match[1]], `Missing Arabic role: ${match[1]}`);
   }
 });
 
@@ -75,7 +82,7 @@ test('all language metadata is available', () => {
 test('classes and activities are accessible from desktop, mobile, and the hero', () => {
   const navigationLinks = layout.match(/<a[^>]+href="\/#kegiatan"[^>]+data-i18n-id="Kelas & kegiatan"/g) || [];
   assert.equal(navigationLinks.length, 2);
-  assert.match(home, /class="button[^>]+href="#kegiatan"[^>]+data-i18n-id="Kelas & kegiatan"/);
+  assert.match(hero, /class="button[^>]+href="#kegiatan"[^>]+data-i18n-id="Kelas & kegiatan"/);
   assert.match(home, /<section id="kegiatan" aria-labelledby="kegiatan-title"/);
   assert.match(home, /<h2 id="kegiatan-title"[^>]+>Kelas & kegiatan<\/h2>/);
 });

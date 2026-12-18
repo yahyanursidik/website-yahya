@@ -1,0 +1,27 @@
+HIJAIYAH PLAY · REKAMAN HARAKAT
+
+Adaptasi dari Pelafalan Huruf Hijaiyah, diterbitkan oleh Reinjin.
+Koleksi asli
+https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah
+Versi 5598279688e42870ad83571eee799b42b561c61f
+Arsip dataset.zip, SHA-256
+1d04802682ac6c0b1e36373de6254e506ec69998ebbe31e538d2b7743c218585
+
+Licensed under the Academic Free License version 3.0
+https://opensource.org/license/AFL-3.0
+Dengan memutar atau mengunduh rekaman ini, Anda menyetujui lisensi tersebut.
+Pertahankan atribusi, pemberitahuan perubahan dan keterangan lisensi saat membagikan rekaman.
+
+Pemberitahuan perubahan
+Hijaiyah Play memilih 84 rekaman manusia dari koleksi di atas, memangkas bagian hening, meredam derau tetap, menghaluskan tepi, menyelaraskan tingkat suara lalu mengonversi WAV menjadi MP3 mono 16 kHz. Kecepatan dan tinggi suara dipertahankan. Latihan gabungan menambahkan jeda untuk menirukan bunyi. Tidak ada suara sintetis.
+
+Keterangan berkas
+Setiap folder fathah, kasrah dan dhammah memuat 28 bunyi. Kelas alif pada sumber dipakai untuk hamzah dengan alif sebagai penyangga. Kelas hah adalah ح dan kelas Ha adalah ه. Urutan Waw dan Ha mengikuti kartu Hijaiyah Play. Pada versi latihan, satu huruf dibaca dengan tiga harakat atau seluruh huruf dibaca dengan satu harakat. Rekaman nama huruf pada menu Kartu huruf memiliki sumber dan lisensi tersendiri di /audio/SUMBER.txt.
+
+Rujukan pengajaran
+Noorani Qaida, Lesson 4, Voweled Letters
+https://www.noorania.org/en/lesson-4
+Quran Academy, Hamza
+https://alphabet.quranacademy.org/en/lesson/additional-rules/hamza
+
+Rekaman ini sarana latihan dengan pendamping. Pemeriksaan teknis dan penyimakan contoh belum mencakup pengesahan makhraj oleh guru Al-Qur’an. Mintalah guru menyimak bacaan anak.

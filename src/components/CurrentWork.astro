@@ -1,0 +1,85 @@
+---
+import Icon from './Icon.astro';
+
+const roles = [
+  {
+    id: 'Saya mengelola', en: 'I manage',
+    organizations: [
+      { name: 'Merangkai', url: 'https://www.merangkai.my.id/' },
+      { name: 'Ayah Bercerita', url: 'https://www.ayahbercerita.my.id/' },
+      { name: 'Yayasan Pendidikan Ihsanul Adab', url: 'https://www.ihsanuladab.or.id/' },
+    ],
+  },
+  {
+    id: 'Saya mendampingi', en: 'I advise',
+    organizations: [
+      { name: 'ALC Indonesia', url: 'https://alcindonesia.co.id/' },
+      { name: 'Sekolah Tarbiyah Sunnah Bandung', url: 'https://tslabschool.sch.id/' },
+      { name: 'TK dan Kuttab Al Ikhlas Rabbani' },
+    ],
+  },
+];
+---
+<aside id="saat-ini" aria-labelledby="current-work-title">
+  <h3 id="current-work-title" data-i18n-id="Kegiatan saya saat ini" data-i18n-en="My current work">Kegiatan saya saat ini</h3>
+  {roles.map(role => (
+    <div>
+      <h4 data-i18n-id={role.id} data-i18n-en={role.en}>{role.id}</h4>
+      <ul>
+        {role.organizations.map(({ name, url }) => (
+          <li>
+            {url ? (
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                <span>
+                  <bdi lang="id">{name}</bdi>
+                  <small dir="ltr">{new URL(url).hostname.replace(/^www\./, '')}</small>
+                </span>
+                <Icon name="external" size={18} />
+              </a>
+            ) : <bdi lang="id">{name}</bdi>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</aside>
+
+<style>
+  aside {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: .76fr 1fr 1fr;
+    gap: clamp(1.25rem, 3vw, 3.25rem);
+    background: var(--parchment);
+    border-inline-start: 4px solid var(--brick);
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    scroll-margin-block-start: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+  h3 {
+    font-size: clamp(1.8rem, 2.7vw, 2.6rem);
+    font-weight: 545;
+    line-height: 1.12;
+    letter-spacing: -.025em;
+  }
+  h4 { font-weight: 650; color: var(--brick); padding-bottom: .72rem; }
+  li { border-top: 1px solid var(--line); font-weight: 550; }
+  li > bdi, li a { padding-block: .78rem; line-height: 1.4; }
+  li > bdi { display: block; }
+  li a { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  li a :global(svg) { align-self: flex-start; color: var(--brick); margin-top: .12em; }
+  li a bdi { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .21em; }
+  li a:is(:hover, :focus-visible) bdi { color: var(--brick); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+  small { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); margin-top: .35rem; }
+  :global(html[dir=rtl]) :is(li > bdi, small) { text-align: right; }
+  li:last-child > * { padding-bottom: 0; }
+  @media (max-width: 68rem) {
+    aside { grid-template-columns: 1fr 1fr; }
+    h3 { grid-column: 1 / -1; }
+  }
+  @media (max-width: 44rem) {
+    aside { grid-template-columns: 1fr; }
+  }
+  :global(html[data-size]) aside { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  :global(html[data-size]) h3 { grid-column: 1 / -1; }
+</style>

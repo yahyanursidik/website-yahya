@@ -1,0 +1,124 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="display-settings" aria-labelledby="display-title">
+  <form method="dialog">
+    <div class="display-heading">
+      <h2 id="display-title" data-i18n-id="Aksesibilitas" data-i18n-en="Accessibility">Aksesibilitas</h2>
+      <button class="display-close" aria-label="Tutup pengaturan" data-label-id="Tutup pengaturan" data-label-en="Close settings" data-label-ar="إغلاق الإعدادات">
+        <Icon name="close" />
+      </button>
+    </div>
+    <fieldset>
+      <legend data-i18n-id="Ukuran teks" data-i18n-en="Text size">Ukuran teks</legend>
+      <div class="size-options" dir="ltr">
+        {[100, 125, 150, 200].map(size => (
+          <button type="button" data-text-size={size} aria-pressed={size === 100}>{size}%</button>
+        ))}
+      </div>
+    </fieldset>
+    <button type="button" data-option="palette" aria-pressed="false">
+      <span>
+        <strong data-i18n-id="Ramah buta warna" data-i18n-en="Colorblind-friendly mode">Ramah buta warna</strong>
+        <small data-i18n-id="Gunakan aksen biru dan kuning serta garis bawah pada tautan." data-i18n-en="Use blue and yellow accents and underline links.">Gunakan aksen biru dan kuning serta garis bawah pada tautan.</small>
+      </span>
+      <Icon name="check" size={24} />
+    </button>
+    <button type="button" data-option="contrast" aria-pressed="false">
+      <span data-i18n-id="Kontras tinggi" data-i18n-en="High contrast">Kontras tinggi</span>
+      <Icon name="check" size={24} />
+    </button>
+    <button type="button" data-option="spacing" aria-pressed="false">
+      <span data-i18n-id="Perlebar jarak baca" data-i18n-en="Increase text spacing">Perlebar jarak baca</span>
+      <Icon name="check" size={24} />
+    </button>
+    <button type="button" data-option="motion" aria-pressed="false">
+      <span data-i18n-id="Kurangi gerakan" data-i18n-en="Reduce motion">Kurangi gerakan</span>
+      <Icon name="check" size={24} />
+    </button>
+    <p hidden data-storage-error role="status" data-i18n-id="Pengaturan hanya berlaku di halaman ini karena penyimpanan browser tidak tersedia." data-i18n-en="Browser storage is unavailable. Settings only apply to this page.">Pengaturan hanya berlaku di halaman ini karena penyimpanan browser tidak tersedia.</p>
+    <div class="display-actions">
+      <button type="button" data-reset-display data-i18n-id="Atur ulang" data-i18n-en="Reset settings">Atur ulang</button>
+      <button class="display-done" data-i18n-id="Selesai" data-i18n-en="Done">Selesai</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Read the settings before rendering the rest of either site layout. -->
+<script is:inline>
+  (() => {
+    const key = 'yahya-display-v1';
+    const root = document.documentElement;
+    const dialog = document.getElementById('display-settings');
+    const sizes = [...dialog.querySelectorAll('[data-text-size]')];
+    const options = [...dialog.querySelectorAll('[data-option]')];
+    const reset = dialog.querySelector('[data-reset-display]');
+    const warning = dialog.querySelector('[data-storage-error]');
+    let settings = {};
+
+    function apply() {
+      for (const button of sizes) {
+        button.setAttribute('aria-pressed', String(button.dataset.textSize === (settings.size || '100')));
+      }
+      if (settings.size) root.dataset.size = settings.size;
+      else delete root.dataset.size;
+      for (const button of options) {
+        const option = button.dataset.option;
+        root.toggleAttribute('data-' + option, !!settings[option]);
+        button.setAttribute('aria-pressed', String(!!settings[option]));
+      }
+      reset.disabled = Object.keys(settings).length === 0;
+    }
+
+    function read() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(key) || '{}');
+        settings = {};
+        if (sizes.slice(1).some(button => button.dataset.textSize === stored?.size)) settings.size = stored.size;
+        for (const {dataset} of options) {
+          if (stored?.[dataset.option] === true) settings[dataset.option] = true;
+        }
+      } catch (error) {
+        warning.hidden = error instanceof SyntaxError;
+      }
+      apply();
+    }
+
+    read();
+    window.addEventListener('pageshow', event => { if (event.persisted) read(); });
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.display-button, .display-shortcut')) return;
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    });
+    // The mobile menu closes when focus leaves the header.
+    dialog.addEventListener('close', () => document.querySelector('.display-button').focus({ preventScroll: true }));
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) {
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+        return;
+      }
+      const button = event.target.closest('button[type=button]');
+      if (!button) return;
+      const { textSize, option } = button.dataset;
+      if (button === reset) settings = {};
+      else if (textSize === '100') delete settings.size;
+      else if (textSize) settings.size = textSize;
+      else if (settings[option]) delete settings[option];
+      else settings[option] = true;
+      apply();
+      try {
+        if (reset.disabled) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(settings));
+        warning.hidden = true;
+      } catch {
+        warning.hidden = false;
+      }
+      const active = button === reset ? sizes[0] : button;
+      active.focus({ preventScroll: true });
+      active.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
+  })();
+</script>

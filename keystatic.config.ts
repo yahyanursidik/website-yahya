@@ -15,7 +15,7 @@ export default config({
       },
   ui: {
     brand: {
-      name: 'Yahya Nursidik — Pengelola Konten',
+      name: 'Yahya Nursidik | Pengelola Konten',
     },
   },
   singletons: {
@@ -24,11 +24,11 @@ export default config({
       path: 'src/content/hijaiyah/parent-guide',
       format: { data: 'json' },
       schema: {
-        title: fields.text({ label: 'Judul', defaultValue: 'Panduan Orang Tua & Pendidik' }),
-        content: fields.text({ 
-          label: 'Isi Panduan', 
+        title: fields.text({ label: 'Judul', defaultValue: 'Untuk orang tua' }),
+        content: fields.text({
+          label: 'Pengantar panduan',
           multiline: true,
-          defaultValue: 'Aplikasi ini dirancang sebagai alat bantu belajar dan murojaah huruf Hijaiyah dasar. Penting untuk dicatat bahwa aplikasi ini TIDAK menggantikan posisi talaqqi (belajar tatap muka) dengan guru atau orang tua yang cakap dalam membaca Al-Quran.'
+          defaultValue: 'Dampingi anak usia 2–4 tahun sepanjang permainan. Coba satu huruf dulu. Anak boleh menunjuk, Anda yang mengetuk.'
         }),
       },
     }),
@@ -94,7 +94,7 @@ export default config({
       format: { data: 'json' },
       schema: {
         slug: fields.slug({ name: { label: 'Slug Huruf (e.g. alif)' } }),
-        order: fields.integer({ label: 'Urutan (1-28)' }),
+        order: fields.integer({ label: 'Urutan huruf' }),
         arabicLetter: fields.text({ label: 'Huruf Arab' }),
         nameArabic: fields.text({ label: 'Nama (Arab)' }),
         nameLatin: fields.text({ label: 'Nama (Latin)' }),
