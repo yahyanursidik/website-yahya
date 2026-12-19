@@ -16,15 +16,15 @@ export function translate(indonesian: string, english: string, language: Languag
 export const metadata: Record<Language, { title: string; description: string }> = {
   id: {
     title: 'Yahya Nursidik | Akar & Nalar',
-    description: 'Yahya Nursidik adalah praktisi dan konsultan pendidikan dengan pengalaman lebih dari 14 tahun di bidang pendidikan dan teknologi.',
+    description: 'Yahya Nursidik, praktisi dan konsultan pendidikan, berbagi catatan dan karya untuk guru dan orang tua yang mendampingi anak tumbuh di sekolah dan di rumah.',
   },
   en: {
     title: 'Yahya Nursidik | Akar & Nalar',
-    description: 'Yahya Nursidik is an educator and consultant with more than 14 years of experience in education and technology.',
+    description: 'Educator and consultant Yahya Nursidik shares reflections and projects for teachers and parents helping children grow at school and at home.',
   },
   ar: {
     title: 'يحيى نورصديق | Akar & Nalar',
-    description: 'يحيى نورصديق تربوي ومستشار في التعليم يتمتع بخبرة تزيد على ١٤ عامًا في مجالي التعليم والتقنية.',
+    description: 'يشارك التربوي والمستشار التعليمي يحيى نورصديق تأملاته وأعماله مع المعلّمين والأهل الذين يرافقون الأطفال في نموّهم في المدرسة والبيت.',
   },
 };
 

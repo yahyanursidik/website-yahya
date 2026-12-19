@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Carousel from '../components/Carousel.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
+import PlayIcon from '../components/hijaiyah/PlayIcon';
 import CurrentWork from '../components/CurrentWork.astro';
 import { previewUrl } from '../lib/previews';
 import { createReader } from '@keystatic/core/reader';
@@ -196,6 +197,39 @@ interface PortfolioItem {
 
 const systems: PortfolioItem[] = [
   {
+    label: 'Permainan untuk anak usia 2–4 tahun',
+    labelEn: 'Game for children aged 2–4',
+    title: 'Hijaiyah Play',
+    titleEn: 'Hijaiyah Play',
+    copy: 'Bersama orang tua, anak berlayar ke tujuh pulau untuk mencocokkan huruf hijaiyah. Anak juga bisa menebalkan huruf dan menirukan bunyi tiga harakat dari rekaman audio, yaitu fathah, kasrah, dan dhammah.',
+    copyEn: 'Children sail to seven islands with a parent to match Arabic letters. They can also trace the letters and repeat the sounds of fatha, kasra and damma after listening to audio examples. The game is in Indonesian.',
+    link: '/hijaiyah/',
+    action: 'Mulai latihan huruf',
+    actionEn: 'Start letter practice',
+    accent: 'HP',
+    external: false,
+    portfolioGroup: 'experiment',
+    imageUrl: '/images/portfolio/hijaiyah-play.png',
+    imageAlt: 'Perahu kertas kuning menuju mercusuar di atas peta pulau Hijaiyah Play',
+    imageAltEn: 'A yellow paper boat sailing towards a lighthouse above the Hijaiyah Play island map'
+  },
+  {
+    label: 'Pembinaan Islam untuk usia 45 tahun ke atas',
+    labelEn: 'Islamic learning for adults aged 45 and over',
+    title: 'TSL Gemilang Senja',
+    titleEn: 'TSL Gemilang Senja',
+    copy: 'Tarbiyah Sunnah Learning menawarkan tiga jalur belajar bagi peserta berusia 45 tahun ke atas. Calon peserta bisa membandingkan materi tiap jalur, memperbesar teks, dan mendaftar lewat WhatsApp.',
+    copyEn: 'Tarbiyah Sunnah Learning offers three study tracks for adults aged 45 and over. Visitors can compare course content, enlarge the text and register via WhatsApp.',
+    link: 'https://gemilangsenja.my.id/',
+    action: 'Lihat program Gemilang Senja',
+    actionEn: 'View Gemilang Senja programs',
+    accent: 'GS',
+    external: true,
+    imageUrl: '/images/portfolio/gemilang-senja.png',
+    imageAlt: 'Beranda TSL Gemilang Senja dengan ilustrasi matahari terbenam dan pilihan tiga jalur program',
+    imageAltEn: 'TSL Gemilang Senja homepage with a sunset illustration and a link to three study tracks'
+  },
+  {
     label: 'Cerita anak & keluarga',
     labelEn: 'Stories for children and families',
     title: 'Ayah Bercerita',
@@ -277,21 +311,21 @@ const systems: PortfolioItem[] = [
     imageAltEn: 'Pintas with school admissions and parent links'
   },
   {
-    label: 'Sistem informasi - Sekolah',
-    labelEn: 'Information system - School',
-    title: 'Sistem Informasi Akademik dan Operasional Sekolah Tarbiyah Sunnah Lab School',
-    titleEn: 'Academic and Operational Information System for Tarbiyah Sunnah Lab School',
-    copy: 'Platform terpadu untuk membantu alur akademik dan operasional sekolah, mulai dari portal orang tua, ekskul, staf, guru, CBT, HRD, sarana-prasarana, hingga kebutuhan layanan internal.',
-    copyEn: 'An integrated platform supporting school academic and operational workflows, from parent portals, extracurriculars, staff, teachers, CBT, HR, facilities, to internal services.',
-    link: 'https://hub.tslabschool.sch.id/',
-    action: 'Kunjungi portal',
-    actionEn: 'Visit portal',
+    label: 'Portal sekolah',
+    labelEn: 'School portal',
+    title: 'Sistem Informasi Akademik Sekolah Tarbiyah Sunnah Bandung',
+    titleEn: 'Academic Information System for Tarbiyah Sunnah School, Bandung',
+    copy: 'Di portal TS Lab School, orang tua bisa melihat catatan kehadiran dan rapor anak. Guru mengelola kelas dan penilaian, sementara staf memeriksa jadwal dan tugas harian.',
+    copyEn: 'Parents can check their child’s attendance and report cards in the TS Lab School portal. Teachers manage classes and assessments, and staff check their schedules and daily tasks.',
+    link: 'https://hub.tslabschool.sch.id/access',
+    action: 'Buka portal sekolah',
+    actionEn: 'Open the school portal',
     accent: 'TSL',
     external: true,
     portfolioGroup: 'platform',
     imageUrl: '/images/portfolio/sistem-informasi-tsl-lab-school.png',
-    imageAlt: 'Tampilan pusat kendali Sistem Informasi Akademik dan Operasional Tarbiyah Sunnah Lab School',
-    imageAltEn: 'Control center for the Academic and Operational Information System of Tarbiyah Sunnah Lab School'
+    imageAlt: 'Halaman TS Lab School dengan ilustrasi gedung sekolah, pilihan portal, dan presensi lewat kode QR',
+    imageAltEn: 'TS Lab School access page with a school building illustration, portal options and QR attendance'
   },
   {
     label: 'Learning management system - Yayasan',
@@ -375,21 +409,21 @@ const systems: PortfolioItem[] = [
     imageAltEn: 'Tarbiyah Sunnah Learning homepage with study programs'
   },
   {
-    label: "Sistem informasi - Ma'had",
-    labelEn: "Information system - Ma'had",
-    title: "Sistem Informasi Akademik dan Operasional Ma'had Tarbiyah Sunnah",
-    titleEn: "Academic and Operational Information System for Ma'had Tarbiyah Sunnah",
-    copy: "Sistem informasi terpadu untuk membantu pengelolaan kegiatan akademik, administrasi, dan operasional Ma'had Tarbiyah Sunnah dalam satu ruang kerja digital.",
-    copyEn: "An integrated information system supporting the academic, administrative, and operational activities of Ma'had Tarbiyah Sunnah in one digital workspace.",
-    link: 'https://hub.mahadtarbiyahsunnah.com/',
-    action: 'Kunjungi sistem',
-    actionEn: 'Visit system',
+    label: 'Layanan pesantren',
+    labelEn: 'Islamic boarding school services',
+    title: "Sistem Informasi Akademik Ma'had Tarbiyah Sunnah",
+    titleEn: "Academic Information System for Ma'had Tarbiyah Sunnah",
+    copy: 'Keluarga santri, pengajar, dan pengasuh asrama memilih portal sesuai peran masing-masing. Orang tua atau wali calon santri bisa membuat akun atau masuk lewat portal SPMB untuk mendaftarkan anak.',
+    copyEn: 'Families, teachers and dormitory supervisors each have their own portal. Parents and guardians of prospective students can sign in or create an account on the SPMB admissions portal to register their child.',
+    link: 'https://hub.mahadtarbiyahsunnah.com/login/spmb',
+    action: 'Buka portal SPMB',
+    actionEn: 'Open the SPMB admissions portal',
     accent: 'MTS',
     external: true,
     portfolioGroup: 'platform',
     imageUrl: '/images/portfolio/sistem-informasi-mahad-tarbiyah-sunnah.png',
-    imageAlt: "Tampilan pilihan portal Sistem Informasi Akademik dan Operasional Ma'had Tarbiyah Sunnah",
-    imageAltEn: "Portal selection screen for the Academic and Operational Information System of Ma'had Tarbiyah Sunnah"
+    imageAlt: "Pilihan portal Ma'had Tahfizhul Qur’an Tarbiyah Sunnah untuk keluarga santri, pengajar, pengasuh, staf, dan pimpinan",
+    imageAltEn: "Ma'had Tarbiyah Sunnah portal choices for families, teachers, dormitory supervisors, staff and school leaders"
   },
   {
     label: 'Sistem informasi - Gratis',
@@ -476,20 +510,36 @@ const systems: PortfolioItem[] = [
     imageAltEn: "Ma'had Tahfidzul Qur'an Tarbiyah Sunnah homepage"
   },
   {
-    label: 'Pembelajaran online - Kajian',
-    labelEn: 'Online learning - Islamic studies',
+    label: 'Kajian kitab',
+    labelEn: 'Islamic book studies',
     title: 'Kajian Ustadz Abu Haidar',
-    titleEn: 'Ustadz Abu Haidar Studies',
-    copy: 'Platform pembelajaran online untuk mengikuti kajian-kajian Ustadz Abu Haidar As-Sundawy, dengan akses rekaman, transkrip, jadwal kajian, dan materi pendukung belajar.',
-    copyEn: "An online learning platform for following Ustadz Abu Haidar As-Sundawy's Islamic studies, with access to recordings, transcripts, study schedules, and supporting learning materials.",
+    titleEn: 'Lessons with Ustadz Abu Haidar',
+    copy: 'Jemaah bisa mencari kajian Ustadz Abu Haidar As-Sundawy berdasarkan judul atau nama kitab, melihat jadwal dan lokasi, lalu melanjutkan pelajaran di ruang belajar.',
+    copyEn: 'Students can find a lesson by Ustadz Abu Haidar As-Sundawy using the lesson or book title, check times and locations, and resume their studies in the study room.',
     link: 'https://abuhaidarassundawy.id/',
-    action: 'Buka pembelajaran',
-    actionEn: 'Open learning platform',
+    action: 'Cari kajian Ustadz Abu Haidar',
+    actionEn: 'Find lessons by Ustadz Abu Haidar',
     accent: 'AHA',
     external: true,
     imageUrl: '/images/portfolio/kajian-ustadz-abu-haidar.png',
-    imageAlt: 'Halaman beranda pembelajaran online Kajian Ustadz Abu Haidar',
-    imageAltEn: 'Kajian Ustadz Abu Haidar online learning homepage'
+    imageAlt: 'Kolom pencarian kitab di samping ilustrasi Ka’bah dan Masjid Nabawi di beranda Kajian Ustadz Abu Haidar',
+    imageAltEn: 'Book search beside an illustration of the Kaaba and the Prophet’s Mosque on the Ustadz Abu Haidar homepage'
+  },
+  {
+    label: 'Pendidikan Al-Qur’an',
+    labelEn: 'Qur’an education',
+    title: "Ma'had Al Khaqani",
+    titleEn: "Ma'had Al Khaqani",
+    copy: 'Calon peserta bisa memilih kelas talaqqi Al-Qur’an secara daring atau tatap muka di Ciganitri, Kabupaten Bandung. Situs ini juga menyediakan pendaftaran dan akses ke ruang belajar (LMS).',
+    copyEn: 'Students can choose to recite the Qur’an with a teacher online or in person in Ciganitri, Bandung Regency. The website also offers registration and access to the learning platform (LMS).',
+    link: 'https://www.mahadalkhaqani.my.id/',
+    action: 'Lihat program Al Khaqani',
+    actionEn: 'View Al Khaqani programs',
+    accent: 'MAK',
+    external: true,
+    imageUrl: '/images/portfolio/mahad-al-khaqani.png',
+    imageAlt: "Beranda Ma'had Al Khaqani dengan judul Belajar Al-Qur’an sampai khatam dan susunan 30 juz dalam angka Arab",
+    imageAltEn: "Ma'had Al Khaqani homepage showing the goal of completing the Qur’an alongside a chart of its 30 parts in Arabic numerals"
   },
   {
     label: 'Website perusahaan - Atribut kedinasan',
@@ -621,11 +671,14 @@ const projects = systems.map(item => ({
   ...item, category: item.portfolioGroup ?? 'website' as Category
 }));
 const works = [...books, ...cmsBooks, ...projects];
+const hijaiyah = projects.find(item => item.link === '/hijaiyah/');
 const featured = [
-  books[0], projects.find(item => item.link === 'https://www.ayahbercerita.my.id/'),
-  books[1], projects.find(item => item.title === 'Tsufuk Indonesia'),
-  projects.find(item => item.title === 'PahamHitung'), books[2],
-  projects.find(item => item.title === 'Perpustakaan Digital Islam'), books[7]
+  books[0], projects.find(item => item.link === 'https://gemilangsenja.my.id/'),
+  books[1], projects.find(item => item.link === 'https://abuhaidarassundawy.id/'),
+  projects.find(item => item.link === 'https://www.ayahbercerita.my.id/'), books[2],
+  hijaiyah, projects.find(item => item.link === 'https://www.mahadalkhaqani.my.id/'),
+  projects.find(item => item.link === 'https://hub.tslabschool.sch.id/access'), books[7],
+  projects.find(item => item.link === 'https://hub.mahadtarbiyahsunnah.com/login/spmb')
 ];
 const catalog = [...new Set([...featured, ...works])].filter(item => item != null);
 const filters = Object.entries(categories).map(([key, value]) => ({
@@ -640,6 +693,19 @@ const writing = [
 <Layout>
   <Hero />
   <section id="karya" class="shell catalog" aria-labelledby="catalog-title">
+    {hijaiyah && (
+      <a class="play-spot" href={hijaiyah.link} hreflang="id">
+        <img src="/pratinjau/perahu.webp" width="76" height="76" alt="" />
+        <span class="play-intro">
+          <strong dir="ltr">{hijaiyah.title}</strong>
+          <span data-i18n-id="Ajak anak mencocokkan huruf dan menirukan bunyi harakat." data-i18n-en="Match Arabic letters and repeat vowel sounds with your child. The game is in Indonesian.">Ajak anak mencocokkan huruf dan menirukan bunyi harakat.</span>
+        </span>
+        <span class="button">
+          <PlayIcon name="play" size={17} />
+          <span data-i18n-id="Latihan huruf" data-i18n-en="Practice letters">Latihan huruf</span>
+        </span>
+      </a>
+    )}
     <Carousel id="catalog-track" labelledby="catalog-title" filters={filters} total={catalog.length}>
       {catalog.map((item, index) => {
         const book = 'coverUrl' in item;
@@ -694,7 +760,7 @@ const writing = [
                   {description && <p data-i18n-id={description} data-i18n-en={descriptionEn} data-i18n-ar={descriptionAr}>{description}</p>}
                   <div class="detail-actions">
                     {item.link ? (
-                      <a class="button" href={item.link} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener noreferrer' : undefined}>
+                      <a class="button" href={item.link} hreflang={item === hijaiyah ? 'id' : undefined} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener noreferrer' : undefined}>
                         <span data-i18n-id={item.action} data-i18n-en={item.actionEn}>{item.action}</span>
                         {newTab && <Icon name="external" size={18} />}
                       </a>
@@ -765,7 +831,6 @@ const writing = [
         data-i18n-en="As an educator and consultant, I help schools develop curricula and design learning experiences. I also focus on educational leadership and teacher development.">Sebagai praktisi dan konsultan pendidikan, saya mendampingi sekolah dalam pengembangan kurikulum dan desain pembelajaran. Saya juga berfokus pada kepemimpinan pendidikan dan pengembangan guru.</p>
       <p data-i18n-id="Saya menekuni pendidikan keluarga dan inovasi teknologi pendidikan. Di Ayah Bercerita, saya berbagi cerita dan ide kegiatan untuk orang tua dan anak."
         data-i18n-en="My work also covers family education and innovation in educational technology. Through Ayah Bercerita, I share stories and activities for parents and children to try together.">Saya menekuni pendidikan keluarga dan inovasi teknologi pendidikan. Di Ayah Bercerita, saya berbagi cerita dan ide kegiatan untuk orang tua dan anak.</p>
-      <a class="text-link" href="/hijaiyah" hreflang="id" data-i18n-id="Latihan huruf di Hijaiyah Play" data-i18n-en="Practice Arabic letters in Hijaiyah Play (Indonesian)">Latihan huruf di Hijaiyah Play</a>
     </div>
     <CurrentWork />
   </section>
