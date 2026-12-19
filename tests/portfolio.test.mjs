@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+const projects = home.split('const systems: PortfolioItem[] = ')[1].split('\n];')[0];
+const entries = runInNewContext(projects + ']');
 const data = home.match(/\{\s*label: 'Aplikasi dokumen - PDF ke EPUB',[\s\S]*?\n  \}/)?.[0];
 
 test('Ayah Bercerita uses the supplied homepage and has an accessible preview', () => {
-  const projects = home.split('const systems: PortfolioItem[] = ')[1].split('\n];')[0];
-  const entries = runInNewContext(projects + ']');
   const matches = entries.filter(entry => entry.title === 'Ayah Bercerita');
   assert.equal(matches.length, 1);
   assert.equal(matches[0].link, 'https://www.ayahbercerita.my.id/');
@@ -17,6 +17,47 @@ test('Ayah Bercerita uses the supplied homepage and has an accessible preview', 
     assert.ok(project.imageAlt && project.imageAltEn, project.title);
     assert.ok(existsSync(new URL(`../public${project.imageUrl}`, import.meta.url)), project.title);
   }
+});
+
+test('the new and refreshed projects have distinct previews and the right destinations', () => {
+  const expected = [
+    ['Hijaiyah Play', '/hijaiyah/', 'experiment', 'hijaiyah-play.png'],
+    ['TSL Gemilang Senja', 'https://gemilangsenja.my.id/', 'website', 'gemilang-senja.png'],
+    ['Kajian Ustadz Abu Haidar', 'https://abuhaidarassundawy.id/', 'website', 'kajian-ustadz-abu-haidar.png'],
+    ["Ma'had Al Khaqani", 'https://www.mahadalkhaqani.my.id/', 'website', 'mahad-al-khaqani.png'],
+    ['Sistem Informasi Akademik Sekolah Tarbiyah Sunnah Bandung', 'https://hub.tslabschool.sch.id/access', 'platform', 'sistem-informasi-tsl-lab-school.png'],
+    ["Sistem Informasi Akademik Ma'had Tarbiyah Sunnah", 'https://hub.mahadtarbiyahsunnah.com/login/spmb', 'platform', 'sistem-informasi-mahad-tarbiyah-sunnah.png']
+  ];
+  for (const [title, link, category, image] of expected) {
+    const matches = entries.filter(item => item.link === link || item.title === title);
+    assert.equal(matches.length, 1, title);
+    const [entry] = matches;
+    assert.equal(entry.title, title);
+    assert.equal(entry.link, link);
+    assert.equal(entry.external, link.startsWith('https://'));
+    assert.equal(entry.portfolioGroup ?? 'website', category);
+    assert.equal(entry.imageUrl, '/images/portfolio/' + image);
+  }
+});
+
+test('academic portals replace their old root links without removing the two public school sites', () => {
+  for (const host of ['tslabschool.sch.id', 'mahadtarbiyahsunnah.com']) {
+    const portal = entries.filter(item => item.link.startsWith('https://hub.' + host + '/'));
+    assert.equal(portal.length, 1, host);
+    assert.ok(entries.some(item => item.link === 'https://' + host + '/'), host);
+  }
+  const admissions = entries.find(item => item.link.endsWith('/login/spmb'));
+  assert.match(admissions.action, /SPMB/);
+  assert.match(admissions.actionEn, /SPMB/);
+});
+
+test('the direct Hijaiyah Play link precedes the catalog controls and stays out of the biography', () => {
+  const opening = home.split('<section id="karya"')[1].split('<Carousel')[0];
+  assert.match(opening, /<a [^>]*href=\{hijaiyah\.link\}[^>]*hreflang="id"/);
+  assert.match(opening, /<PlayIcon name="play"/);
+  assert.match(opening, /Latihan huruf/);
+  const about = home.split('<section id="tentang"')[1].split('</section>')[0];
+  assert.doesNotMatch(about, /hijaiyah/i);
 });
 
 test('ArabicReflow is listed with a screenshot, without a premature visit link', () => {
