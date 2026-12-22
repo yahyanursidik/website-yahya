@@ -79,6 +79,19 @@ test('all language metadata is available', () => {
   }
 });
 
+test('education notes link to Instagram with a localized icon and no post gallery', () => {
+  const notes = home.split('<section id="tulisan"')[1].split('</section>')[0];
+  assert.doesNotMatch(notes, /<img\b|<Image\b|\/images\/instagram\//);
+  const link = notes.match(/<a\b[^>]*>([\s\S]*?)<\/a>/);
+  assert.ok(link);
+  assert.ok(link[0].includes('href="https://www.instagram.com/yahyanursidik/"'));
+  assert.match(link[0], /aria-label="Baca di Instagram"/);
+  for (const language of ['id', 'en', 'ar']) {
+    assert.match(link[0], new RegExp(`data-label-${language}="[^"]+"`));
+  }
+  assert.match(link[1].trim(), /^<Instagram\b[^>]*aria-hidden="true"[^>]*\/>$/);
+});
+
 test('classes and activities are accessible from desktop, mobile, and the hero', () => {
   const navigationLinks = layout.match(/<a[^>]+href="\/#kegiatan"[^>]+data-i18n-id="Kelas & kegiatan"/g) || [];
   assert.equal(navigationLinks.length, 2);

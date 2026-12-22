@@ -139,11 +139,14 @@ p { line-height: 1.7; }
 
 #tulisan { background: var(--lontar); }
 .writing, .programs, .about { padding-block: var(--section-gap); display: grid; gap: 5%; }
-.writing { grid-template-columns: .85fr 1.6fr; align-items: center; }
+.writing {
+  grid-template-columns: 30% minmax(0, 1fr) auto;
+  align-items: center;
+  padding-block: clamp(2rem, 3.6vw, 3.5rem);
+}
 .writing p, .about p, .schedule p { color: var(--muted); max-width: 65ch; }
-.writing p { margin-block: 1rem; }
-.posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem, 1.7vw, 1.7rem); }
-.posts img { border-radius: 2px; box-shadow: 0 4px 11px #282b3d1c; width: 100%; }
+.writing p { font-size: clamp(1rem, 1.25vw, 1.2rem); text-wrap: balance; }
+.instagram-link { width: 54px; height: 54px; padding: 0; border-radius: .6rem; }
 .programs, .about { grid-template-columns: 30% 1fr; }
 .schedule { border-bottom: 1px solid var(--line); }
 .schedule details { border-top: 1px solid var(--line); }
@@ -231,8 +234,9 @@ footer a:focus-visible { outline-color: var(--light); }
   .display-shortcut:hover { color: var(--brick); text-decoration: underline; }
 }
 @media (max-width: 63.99rem) {
-  .writing, .programs, .about { grid-template-columns: 1fr; gap: 1.8rem; }
-  .writing p { margin-bottom: .3rem; }
+  .programs, .about { grid-template-columns: 1fr; gap: 1.8rem; }
+  .writing { grid-template-columns: minmax(0, 1fr) auto; gap: .65rem 1.25rem; }
+  .writing h2 { grid-column: 1 / -1; }
 }
 @media (max-width: 36rem) {
   .shell { width: calc(100% - 2.5rem); }

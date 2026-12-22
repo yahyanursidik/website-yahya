@@ -2,38 +2,87 @@
   container: catalog / inline-size;
   padding-block: clamp(1.25rem, 2.4vw, 2.25rem) var(--section-gap);
 }
-.play-spot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .5rem clamp(1rem, 2vw, 1.6rem);
+.app-shortcuts {
   margin-bottom: clamp(2.1rem, 3.4vw, 3.5rem);
-  padding: .75rem clamp(1.25rem, 2.2vw, 2rem);
-  background: color-mix(in srgb, var(--light) 16%, var(--paper));
-  border-inline-start: 4px solid var(--brick);
+  border-block: 1px solid var(--line);
+  background: var(--parchment);
+}
+.app-shortcut {
+  display: grid;
+  grid-template:
+    "mark title action" auto
+    "mark description action" auto / 4rem minmax(0, 1fr) 12.5rem;
+  align-items: center;
+  column-gap: clamp(1rem, 2vw, 1.6rem);
+  padding: .85rem clamp(1.25rem, 2.2vw, 2rem);
   color: var(--ink);
 }
-.play-intro { line-height: 1.5; }
-.play-intro strong {
-  display: block;
-  width: fit-content;
-  font: 580 clamp(1.55rem, 2.1vw, 1.9rem)/1.2 var(--display);
+.app-shortcut + .app-shortcut { border-block-start: 1px solid var(--line); }
+.play-spot { background: color-mix(in srgb, var(--light) 16%, var(--paper)); }
+.app-mark {
+  grid-area: mark;
+  position: relative;
+  aspect-ratio: 1.2;
+  width: 100%;
+}
+.app-mark img { position: absolute; inset: 0; margin: auto; width: 100%; }
+.app-mark img[src$=".ico"] { width: 67%; }
+/* The title beside the logo already spells out PahamHitung. Show the counting frame above its wordmark. */
+.app-mark .counting-frame {
+  clip-path: inset(31% 22% 43%);
+  transform: scale(1.76) translateY(6%);
+  mix-blend-mode: multiply;
+}
+.app-shortcut strong {
+  grid-area: title;
+  align-self: end;
+  font: 580 clamp(1.45rem, 1.9vw, 1.75rem)/1.2 var(--display);
   letter-spacing: -.02em;
 }
-.play-spot:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--light) 25%, var(--paper)); }
-.play-spot:is(:hover, :focus-visible) .button { background: var(--pressed); text-decoration: underline; text-underline-offset: .2em; }
-html:is([data-palette], [data-contrast]) a.play-spot { text-decoration: none; }
-html:is([data-palette], [data-contrast]) .play-spot .button { text-decoration: underline; text-underline-offset: .2em; }
-@container catalog (width < 36em) {
-  .play-spot { grid-template-columns: auto minmax(0, 1fr); padding: 1rem; }
-  .play-spot img { grid-row: span 2; width: clamp(52px, 18vw, 76px); }
-  .play-intro span { display: none; }
-  .play-spot .button { justify-self: start; min-height: 44px; padding: .6rem .9rem; }
+.app-shortcut strong:lang(ar) {
+  font-family: "Newsreader Variable", var(--display);
+  letter-spacing: normal;
+  line-height: 1.55;
+}
+.app-description { grid-area: description; align-self: start; line-height: 1.5; }
+.app-shortcut .button { grid-area: action; padding-inline: .6rem; }
+.app-shortcut:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--light) 23%, var(--paper)); }
+.app-shortcut:focus-visible { position: relative; z-index: 1; }
+html:is([data-palette], [data-contrast]) a.app-shortcut { text-decoration: none; }
+.app-shortcut:is(:hover, :focus-visible) .button span,
+html:is([data-palette], [data-contrast]) .app-shortcut .button span {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+@container catalog (width < 42em) {
+  .app-shortcut {
+    grid-template:
+      "mark title indicator" auto
+      "mark action indicator" auto / clamp(42px, 13vw, 56px) minmax(0, 1fr) 44px;
+    padding: .6rem clamp(.65rem, 3vw, 1.2rem);
+    column-gap: clamp(.6rem, 3vw, 1rem);
+  }
+  .app-shortcut strong { font-size: 1.3rem; }
+  .app-description { display: none; }
+  .app-shortcut .button { display: contents; color: var(--brick); font-size: .9rem; text-align: start; }
+  .app-shortcut .button span { grid-area: action; align-self: start; }
+  .app-shortcut .button svg { grid-area: indicator; justify-self: center; }
+  .play-spot .button svg {
+    width: 40px;
+    height: 40px;
+    padding: 12px;
+    color: white;
+    background: var(--brick);
+    border-radius: .3rem;
+  }
 }
 @container catalog (width < 17em) {
-  .play-spot { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 16px 12px; text-align: center; }
-  .play-spot img { grid-row: auto; }
-  .play-spot .button { justify-self: center; padding-inline: 12px; }
+  .app-shortcut {
+    grid-template: "mark indicator" auto "title title" auto "action action" auto / 1fr 44px;
+    padding: 16px 8px;
+  }
+  .app-mark { width: 56px; }
+  .app-shortcut strong { margin-top: .3em; }
 }
 .catalog-head, .catalog-tools, .search-box, .view-switch, .filters, .filters button,
 .catalog-bottom, .pages, .kind, .detail-actions {
