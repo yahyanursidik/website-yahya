@@ -51,13 +51,30 @@ test('academic portals replace their old root links without removing the two pub
   assert.match(admissions.actionEn, /SPMB/);
 });
 
-test('the direct Hijaiyah Play link precedes the catalog controls and stays out of the biography', () => {
+test('learning shortcuts keep the requested order, links, logos and tab behavior', () => {
+  const source = home.split('const appShortcuts = ')[1].split('\n];')[0];
+  const shortcuts = runInNewContext(source + ']', {
+    projects: entries,
+    hijaiyah: entries.find(item => item.link === '/hijaiyah/'),
+    pahamHitungLogo: 'pahamhitung-logo.png'
+  });
+  assert.deepEqual(Array.from(shortcuts, ({ app, logo }) => [app.title, app.link, app.external, logo]), [
+    ['Juz Amma', 'https://juzamma.yahyanursidik.my.id/', true, '/images/juz-amma.ico'],
+    ['Hijaiyah Play', '/hijaiyah/', false, '/pratinjau/perahu.webp'],
+    ['PahamHitung', 'https://hitung.yahyanursidik.my.id/', true, 'pahamhitung-logo.png']
+  ]);
+  assert.ok(existsSync(new URL('../public/images/juz-amma.ico', import.meta.url)));
+  assert.ok(existsSync(new URL('../src/assets/pahamhitung-logo.png', import.meta.url)));
+  assert.equal(entries.filter(item => item.title === 'PahamHitung').length, 1);
+});
+
+test('direct app links precede the catalog controls and stay out of the biography', () => {
   const opening = home.split('<section id="karya"')[1].split('<Carousel')[0];
-  assert.match(opening, /<a [^>]*href=\{hijaiyah\.link\}[^>]*hreflang="id"/);
+  assert.match(opening, /<a [^>]*href=\{app\.link\}[^>]*hreflang="id"/);
+  assert.match(opening, /target=\{app\.external \? '_blank' : undefined\}/);
   assert.match(opening, /<PlayIcon name="play"/);
-  assert.match(opening, /Latihan huruf/);
   const about = home.split('<section id="tentang"')[1].split('</section>')[0];
-  assert.doesNotMatch(about, /hijaiyah/i);
+  assert.doesNotMatch(about, /hijaiyah|app-shortcuts/i);
 });
 
 test('ArabicReflow is listed with a screenshot, without a premature visit link', () => {

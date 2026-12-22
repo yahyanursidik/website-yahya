@@ -109,7 +109,8 @@ const year = new Date().getFullYear();
     <script>
       import { hasArabicTranslation, isLanguage, metadata, translate, type Language } from '../i18n';
 
-      const disclosures = document.querySelectorAll<HTMLButtonElement>('.site-header button[aria-controls]');
+      const header = document.querySelector<HTMLElement>('.site-header')!;
+      const disclosures = header.querySelectorAll<HTMLButtonElement>('button[aria-controls]');
       function closeMenus(restoreFocus = false) {
         for (const button of disclosures) {
           if (button.getAttribute('aria-expanded') !== 'true') continue;
@@ -189,12 +190,14 @@ const year = new Date().getFullYear();
       setLanguage(isLanguage(initial) ? initial : 'id');
 
       const links = document.querySelectorAll<HTMLAnchorElement>('[data-section]');
-      const sections = document.querySelectorAll<HTMLElement>('main > section[id], footer[id]');
+      const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id], footer[id]'));
       function showSection() {
         const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        // Match the sticky header's scroll offset, allowing for fractional anchor positions.
+        const readingLine = header.getBoundingClientRect().bottom + 1;
         const current = atEnd
           ? document.getElementById(location.hash === '#kontak' ? 'kontak' : 'tentang')
-          : Array.from(sections).findLast(section => section.getBoundingClientRect().top <= window.innerHeight * .35);
+          : sections.findLast(section => section.getBoundingClientRect().top <= readingLine);
         for (const link of links) {
           if (link.dataset.section === current?.id) link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');

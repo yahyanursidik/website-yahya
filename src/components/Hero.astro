@@ -1,5 +1,7 @@
 ---
 import Icon from './Icon.astro';
+
+const welcome = 'Selamat datang di beranda Yahya Nursidik, saya membersamai bertumbuhnya setiap mitra lembaga dan institusi serta keluarga, berfokus pada pengembangan kurikulum, desain pembelajaran, kepemimpinan pendidikan, pengembangan guru, pendidikan keluarga, serta inovasi teknologi pendidikan.';
 ---
 <section class="hero" aria-labelledby="page-title">
   <div class="shell">
@@ -13,8 +15,8 @@ import Icon from './Icon.astro';
           <path d="M42 25C100 19 130 4 190 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
           <circle cx="265" cy="9" r="5.5" fill="var(--light)" />
         </svg></em></h1>
-      <p data-i18n-id="Saya Yahya Nursidik. Saat mendampingi anak tumbuh, saya pun belajar kapan perlu menggandeng tangannya dan kapan cukup berjalan di sisinya."
-        data-i18n-en="I’m Yahya Nursidik. As I help children grow, I’m learning when to hold a child’s hand and when it’s enough to walk beside them.">Saya Yahya Nursidik. Saat mendampingi anak tumbuh, saya pun belajar kapan perlu menggandeng tangannya dan kapan cukup berjalan di sisinya.</p>
+      <p data-i18n-id={welcome}
+        data-i18n-en="Welcome to my website. I’m Yahya Nursidik. I work alongside families and partner institutions as they grow. I focus on curriculum development, learning design, educational leadership, teacher development, family education and innovation in educational technology.">{welcome}</p>
       <div class="hero-actions">
         <a class="button" href="#karya">
           <Icon name="catalog" />
@@ -57,7 +59,7 @@ import Icon from './Icon.astro';
     justify-content: center;
     width: 48%;
     min-height: clamp(25rem, 33vw, 36rem);
-    padding-block: clamp(3.2rem, 4.7vw, 5.8rem);
+    padding-block: clamp(2.5rem, 3.4vw, 4rem);
   }
   .profession {
     display: flex;
@@ -110,7 +112,7 @@ import Icon from './Icon.astro';
   }
   @media (max-width: 74rem) and (min-width: 48.01rem) {
     .hero img { width: 58%; object-position: 38% center; }
-    .intro { width: 48%; min-height: 23rem; padding-block: 3.1rem; }
+    .intro { min-height: 23rem; }
     .intro p { font-size: 1rem; }
     .hero-actions { gap: .5rem; }
     .button { font-size: .87rem; padding-inline: .8rem; }
@@ -118,7 +120,7 @@ import Icon from './Icon.astro';
     h1 { font-size: 6.85vw; }
   }
   @media (max-width: 48rem) {
-    .intro { width: 100%; min-height: 0; padding-block: 2.5rem 1.15rem; }
+    .intro { width: 100%; min-height: 0; padding-block: 1.85rem 1.15rem; }
     .profession { font-size: clamp(.75rem, 3.64vw, 1rem); gap: .4rem; }
     .profession :global(svg) { width: 1.35em; height: 1.35em; }
     h1 { font-size: clamp(2.8rem, 14.7vw, 5.1rem); margin-block-start: .36em; }

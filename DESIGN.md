@@ -32,7 +32,7 @@ Garis di bawah judul berakhir pada satu titik Cahaya. Pola serupa terlihat pada 
 
 Pertahankan dua jalur awal menuju katalog dan kelas. Di ponsel, narasi mendahului gambar agar tombol segera terjangkau. Bedakan sampul vertikal dengan gambar layar horizontal. Tampilkan gambar asli setelah pembaca membuka detail. Jaga ukuran target sentuh minimal 44 piksel dan indikator fokus yang terlihat.
 
-Di awal katalog, perahu kertas menandai jalan pintas ke Hijaiyah Play. Seluruh bidang berwarna Cahaya dapat diketuk agar orang tua mudah membuka permainan bersama anak. Entri di kategori Aplikasi tetap membuka pratinjau seperti karya lain.
+Di awal katalog, tiga pintasan tersusun dari atas ke bawah dalam urutan Juz Amma, Hijaiyah Play, lalu PahamHitung. Huruf J, perahu kertas dan papan hitung membantu anak mengenali aplikasi. Seluruh baris dapat diketuk. Panah menandai aplikasi yang terbuka di tab baru. Perahu di atas bidang Cahaya membuka permainan di tab yang sama. Entri kategori Aplikasi tetap membuka pratinjau.
 
 Parameter Anti Slop untuk halaman ini adalah ENERGY 2, RHYTHM 3 dan MOTION 1. Gambar berkarakter kuat, variasi susunan mengikuti isi, animasi terbatas pada umpan balik singkat.
 

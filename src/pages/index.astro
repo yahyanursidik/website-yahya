@@ -5,6 +5,9 @@ import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import PlayIcon from '../components/hijaiyah/PlayIcon';
 import CurrentWork from '../components/CurrentWork.astro';
+import Instagram from '@phosphor-icons/core/assets/regular/instagram-logo.svg';
+import { Image } from 'astro:assets';
+import pahamHitungLogo from '../assets/pahamhitung-logo.png';
 import { previewUrl } from '../lib/previews';
 import { createReader } from '@keystatic/core/reader';
 import keystaticConfig from '../../keystatic.config';
@@ -672,6 +675,32 @@ const projects = systems.map(item => ({
 }));
 const works = [...books, ...cmsBooks, ...projects];
 const hijaiyah = projects.find(item => item.link === '/hijaiyah/');
+const appShortcuts = [
+  {
+    app: { title: 'Juz Amma', link: 'https://juzamma.yahyanursidik.my.id/', external: true },
+    logo: '/images/juz-amma.ico',
+    copy: 'Dengarkan bacaan surah pendek dan ikuti ayat demi ayat.',
+    copyEn: 'Listen to short surahs and recite along, one verse at a time.',
+    action: 'Mulai hafalan',
+    actionEn: 'Start memorizing'
+  },
+  {
+    app: hijaiyah,
+    logo: '/pratinjau/perahu.webp',
+    copy: 'Ajak anak mencocokkan huruf dan menirukan bunyi harakat.',
+    copyEn: 'Match Arabic letters and repeat vowel sounds with your child. The game is in Indonesian.',
+    action: 'Latihan huruf',
+    actionEn: 'Practice letters'
+  },
+  {
+    app: projects.find(item => item.title === 'PahamHitung'),
+    logo: pahamHitungLogo,
+    copy: 'Belajar matematika kelas 1–6 SD lewat gambar dan permainan.',
+    copyEn: 'Explore math for grades 1–6 through pictures and games.',
+    action: 'Belajar berhitung',
+    actionEn: 'Practice math'
+  }
+];
 const featured = [
   books[0], projects.find(item => item.link === 'https://gemilangsenja.my.id/'),
   books[1], projects.find(item => item.link === 'https://abuhaidarassundawy.id/'),
@@ -684,28 +713,29 @@ const catalog = [...new Set([...featured, ...works])].filter(item => item != nul
 const filters = Object.entries(categories).map(([key, value]) => ({
   key, ...value, count: catalog.filter(item => item.category === key).length
 }));
-const writing = [
-  { image: 'post-1', title: 'Pengelolaan Kelas Sekolah Islam', titleEn: 'Classroom Management in Islamic Schools' },
-  { image: 'post-2', title: 'Bagaimana Membuat Kurikulum Khas Sekolah Islam?', titleEn: 'How Can an Islamic School Design Its Own Curriculum?' },
-  { image: 'post-3', title: 'Kemandirian Anak Usia Dini', titleEn: 'Independence in Early Childhood' }
-];
 ---
 <Layout>
   <Hero />
   <section id="karya" class="shell catalog" aria-labelledby="catalog-title">
-    {hijaiyah && (
-      <a class="play-spot" href={hijaiyah.link} hreflang="id">
-        <img src="/pratinjau/perahu.webp" width="76" height="76" alt="" />
-        <span class="play-intro">
-          <strong dir="ltr">{hijaiyah.title}</strong>
-          <span data-i18n-id="Ajak anak mencocokkan huruf dan menirukan bunyi harakat." data-i18n-en="Match Arabic letters and repeat vowel sounds with your child. The game is in Indonesian.">Ajak anak mencocokkan huruf dan menirukan bunyi harakat.</span>
-        </span>
-        <span class="button">
-          <PlayIcon name="play" size={17} />
-          <span data-i18n-id="Latihan huruf" data-i18n-en="Practice letters">Latihan huruf</span>
-        </span>
-      </a>
-    )}
+    <nav class="app-shortcuts" aria-label="Aplikasi belajar" data-label-id="Aplikasi belajar" data-label-en="Learning apps" data-label-ar="تطبيقات التعلّم">
+      {appShortcuts.map(({ app, logo, copy, copyEn, action, actionEn }) => app && (
+        <a class:list={['app-shortcut', { 'play-spot': app === hijaiyah }]} href={app.link} hreflang="id"
+          target={app.external ? '_blank' : undefined} rel={app.external ? 'noopener noreferrer' : undefined}>
+          <span class="app-mark">
+            {typeof logo === 'string'
+              ? <img src={logo} width="64" height="64" alt="" />
+              : <Image class="counting-frame" src={logo} width={240} height={240} format="webp" alt="" />}
+          </span>
+          <strong data-i18n-id={app.title} data-i18n-en={app.title}>{app.title}</strong>
+          <span class="app-description" data-i18n-id={copy} data-i18n-en={copyEn}>{copy}</span>
+          <span class:list={['button', { secondary: app.external }]}>
+            {!app.external && <PlayIcon name="play" size={17} />}
+            <span data-i18n-id={action} data-i18n-en={actionEn}>{action}</span>
+            {app.external && <Icon name="external" size={19} />}
+          </span>
+        </a>
+      ))}
+    </nav>
     <Carousel id="catalog-track" labelledby="catalog-title" filters={filters} total={catalog.length}>
       {catalog.map((item, index) => {
         const book = 'coverUrl' in item;
@@ -781,21 +811,13 @@ const writing = [
 
   <section id="tulisan" aria-labelledby="writing-title">
     <div class="shell writing">
-      <div>
-        <h2 id="writing-title" data-i18n-id="Catatan pendidikan" data-i18n-en="Education notes">Catatan pendidikan</h2>
-        <p data-i18n-id="Di Instagram, saya menulis tentang keseharian anak di rumah dan cara guru mengelola kelas." data-i18n-en="On Instagram I write about children’s routines at home and how teachers manage their classrooms.">Di Instagram, saya menulis tentang keseharian anak di rumah dan cara guru mengelola kelas.</p>
-        <a href="https://www.instagram.com/yahyanursidik/" class="text-link" target="_blank" rel="noopener noreferrer">
-          <span data-i18n-id="Baca di Instagram" data-i18n-en="Read on Instagram">Baca di Instagram</span>
-          <Icon name="external" size={19} />
-        </a>
-      </div>
-      <div class="posts">
-        {writing.map(post => (
-          <figure>
-            <img src={`/images/instagram/${post.image}.webp`} width="640" height="795" loading="lazy" alt={post.title} data-alt-id={post.title} data-alt-en={post.titleEn} />
-          </figure>
-        ))}
-      </div>
+      <h2 id="writing-title" data-i18n-id="Catatan pendidikan" data-i18n-en="Education notes">Catatan pendidikan</h2>
+      <p data-i18n-id="Di Instagram, saya menulis tentang keseharian anak di rumah dan cara guru mengelola kelas." data-i18n-en="On Instagram I write about children’s routines at home and how teachers manage their classrooms.">Di Instagram, saya menulis tentang keseharian anak di rumah dan cara guru mengelola kelas.</p>
+      <a href="https://www.instagram.com/yahyanursidik/" class="button instagram-link" target="_blank" rel="noopener noreferrer"
+        aria-label="Baca di Instagram" title="Baca di Instagram"
+        data-label-id="Baca di Instagram" data-label-en="Read on Instagram" data-label-ar="اقرأ على إنستغرام">
+        <Instagram width="30" height="30" aria-hidden="true" />
+      </a>
     </div>
   </section>
 
